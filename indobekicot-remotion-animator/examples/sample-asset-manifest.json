@@ -1,0 +1,136 @@
+{
+  "schemaVersion": "1.0",
+  "projectSlug": "sample-belut-listrik",
+  "title": "Sample Blueprint: Kalo Lo Jadi Belut Listrik",
+  "archetype": "archetype_a_2d_cutout",
+  "brandConfigPath": "../../../../brand-config.example.json",
+  "eyeSystemMode": "remotion_procedural_overlay",
+  "assets": {
+    "backgrounds": [
+      {
+        "id": "bg_river_split",
+        "kind": "background",
+        "aspectRatio": "9:16",
+        "file": "assets/backgrounds/bg_river_split.png",
+        "promptNanoBanana": "Vertical 9:16 photorealistic split-level over/under waterline documentary photograph with NO animals. Crisp horizontal waterline at y=42%. Top half shows misty grey tropical riverbank sky; bottom half shows murky olive-green river water sloping to mossy sandy riverbed floor. Clean central staging space, no text.",
+        "promptUniversal": "vertical 9:16 split waterline murky tropical river underwater and misty riverbank backdrop, no animals, clean open staging center --ar 9:16 --no fish, text, watermark"
+      }
+    ],
+    "characters": [
+      {
+        "id": "char_host",
+        "species": "Human Host",
+        "role": "human_host",
+        "facingDefault": "front",
+        "wearsRoleMarker": null,
+        "sprites": {
+          "jump_dive": {
+            "file": "assets/characters/char_host_jump_dive.png",
+            "transparentBg": true,
+            "promptNanoBanana": "Full-body studio cutout of the channel human host leaping mid-air forward with knees bent, smiling cheerfully, crisp lighting, isolated on solid pure white #FFFFFF background with zero shadow.",
+            "promptUniversal": "full body cutout smiling host leaping mid-air diving pose, isolated on solid pure white #FFFFFF background, sharp edges --ar 1:1 --no shadow, background"
+          }
+        }
+      },
+      {
+        "id": "char_electric_eel",
+        "species": "Electric Eel (Electrophorus electricus)",
+        "role": "protagonist",
+        "facingDefault": "left",
+        "wearsRoleMarker": "protagonist",
+        "sprites": {
+          "side_neutral": {
+            "file": "assets/characters/char_eel_side_neutral.png",
+            "transparentBg": true,
+            "eyeAnchors": [{ "x": 0.22, "y": 0.36, "radius": 0.048 }],
+            "hatAnchor": { "x": 0.33, "y": 0.14, "scale": 0.32, "rotationDeg": -6 },
+            "promptNanoBanana": "Ultra-detailed wildlife photography cutout of a mottled olive-brown electric eel in strict flat orthographic side profile facing left, mouth closed, soft murky teal underwater ambient light, natural realistic eye, no hat, isolated on solid pure white #FFFFFF background, zero shadow.",
+            "promptUniversal": "wildlife photography cutout mottled olive-brown electric eel strict flat side profile facing left mouth closed isolated on solid pure white #FFFFFF background --ar 16:9 --no shadow, cartoon, hat"
+          },
+          "side_mouth_open": {
+            "file": "assets/characters/char_eel_side_mouth_open.png",
+            "transparentBg": true,
+            "referenceSprite": "side_neutral",
+            "eyeAnchors": [{ "x": 0.22, "y": 0.36, "radius": 0.048 }],
+            "hatAnchor": { "x": 0.33, "y": 0.14, "scale": 0.32, "rotationDeg": -6 },
+            "promptNanoBanana": "Using the exact reference image of the electric eel, keep the entire body silhouette, position, scales, lighting, and #FFFFFF background 100% identical; ONLY open the mouth wide talking showing pinkish inner mouth cavity.",
+            "promptUniversal": "same electric eel in exact side profile alignment as reference, ONLY mouth opened wide talking, solid pure white #FFFFFF background --ar 16:9 --no shadow, shift"
+          },
+          "front_neutral": {
+            "file": "assets/characters/char_eel_front_neutral.png",
+            "transparentBg": true,
+            "eyeAnchors": [
+              { "x": 0.36, "y": 0.48, "radius": 0.065 },
+              { "x": 0.64, "y": 0.48, "radius": 0.065 }
+            ],
+            "hatAnchor": { "x": 0.5, "y": 0.24, "scale": 0.42, "rotationDeg": 0 },
+            "promptNanoBanana": "Symmetrical deadpan front-facing portrait cutout of a mottled olive-brown electric eel staring straight into camera lens head-on, mouth tightly closed, diffused underwater lighting, natural realistic eyes, isolated on solid pure white #FFFFFF background, zero shadow.",
+            "promptUniversal": "symmetrical front-facing deadpan portrait cutout of electric eel staring straight at camera mouth closed isolated on solid pure white #FFFFFF background --ar 1:1 --no shadow, cartoon"
+          },
+          "front_scream": {
+            "file": "assets/characters/char_eel_front_scream.png",
+            "transparentBg": true,
+            "referenceSprite": "front_neutral",
+            "eyeAnchors": [
+              { "x": 0.36, "y": 0.44, "radius": 0.072 },
+              { "x": 0.64, "y": 0.44, "radius": 0.072 }
+            ],
+            "hatAnchor": { "x": 0.5, "y": 0.2, "scale": 0.42, "rotationDeg": 0 },
+            "promptNanoBanana": "Using the exact symmetrical front-facing electric eel reference image, keep exact head silhouette and #FFFFFF background identical; ONLY open the mouth as wide as possible into a huge shocked screaming O-shape showing dark throat.",
+            "promptUniversal": "same front-facing electric eel reference with mouth opened huge screaming O-shape, solid pure white #FFFFFF background --ar 1:1 --no shadow"
+          }
+        }
+      },
+      {
+        "id": "char_piranha",
+        "species": "Red-Bellied Piranha",
+        "role": "antagonist",
+        "facingDefault": "right",
+        "wearsRoleMarker": null,
+        "sprites": {
+          "side_neutral": {
+            "file": "assets/characters/char_piranha_side_neutral.png",
+            "transparentBg": true,
+            "eyeAnchors": [{ "x": 0.78, "y": 0.38, "radius": 0.052 }],
+            "promptNanoBanana": "Wildlife photography cutout of a red-bellied piranha in strict flat side profile facing right, sharp teeth slightly visible, shimmering silver-red scales, natural eye, isolated on solid pure white #FFFFFF background, zero shadow.",
+            "promptUniversal": "wildlife photography cutout red-bellied piranha strict side profile facing right isolated on solid pure white #FFFFFF background --ar 16:9 --no shadow, cartoon"
+          },
+          "side_mouth_open": {
+            "file": "assets/characters/char_piranha_side_mouth_open.png",
+            "transparentBg": true,
+            "referenceSprite": "side_neutral",
+            "eyeAnchors": [{ "x": 0.78, "y": 0.38, "radius": 0.052 }],
+            "promptNanoBanana": "Using the exact piranha side profile reference image, keep body 100% unchanged and ONLY open the toothed jaws wide in shock/bite.",
+            "promptUniversal": "same red-bellied piranha reference ONLY jaws opened wide showing teeth, solid white #FFFFFF background --ar 16:9 --no shadow"
+          },
+          "body_charred": {
+            "file": "assets/characters/char_piranha_charred.png",
+            "transparentBg": true,
+            "referenceSprite": "side_neutral",
+            "eyeAnchors": [{ "x": 0.78, "y": 0.38, "radius": 0.052 }],
+            "promptNanoBanana": "Using the exact piranha side profile reference image, keep silhouette identical and transform entire body into crispy blackened charred electrocuted charcoal texture, solid pure white #FFFFFF background.",
+            "promptUniversal": "same piranha silhouette transformed into blackened crispy charred charcoal texture, solid pure white #FFFFFF background --ar 16:9 --no shadow"
+          }
+        }
+      }
+    ],
+    "props": [
+      {
+        "id": "prop_protagonist_hat",
+        "kind": "role_marker",
+        "file": "assets/props/prop_protagonist_hat.png",
+        "transparentBg": true,
+        "promptNanoBanana": "Clean studio product cutout of a bright pink felt French beret with tiny top stem, crisp lighting, isolated on solid pure white #FFFFFF background, zero shadow.",
+        "promptUniversal": "bright pink felt French beret studio cutout isolated on solid pure white #FFFFFF background --ar 1:1 --no shadow"
+      }
+    ],
+    "vfx": [
+      {
+        "id": "vfx_lightning",
+        "file": "assets/vfx/vfx_lightning.png",
+        "promptNanoBanana": "High-contrast crackling cyan-blue and bright white jagged electric lightning bolt arcing horizontally with branching sparks on solid pure pitch-black #000000 background for screen blending.",
+        "promptUniversal": "crackling cyan blue white electric lightning bolt arcing horizontally isolated on solid pure pitch-black #000000 background --ar 16:9 --no text"
+      }
+    ]
+  }
+}

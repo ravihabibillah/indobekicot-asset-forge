@@ -1,0 +1,185 @@
+{
+  "schemaVersion": "1.0",
+  "projectSlug": "sample-belut-listrik",
+  "title": "Sample Blueprint: Kalo Lo Jadi Belut Listrik",
+  "fps": 30,
+  "width": 1080,
+  "height": 1920,
+  "durationInFrames": 180,
+  "audio": {
+    "voiceoverFile": null,
+    "bgmFile": null,
+    "bgmVolume": 0.14,
+    "sfx": []
+  },
+  "scenes": [
+    {
+      "id": "scene_01_intro_zap",
+      "sceneType": "stage",
+      "startFrame": 0,
+      "durationInFrames": 90,
+      "transitionIn": { "type": "cut" },
+      "background": {
+        "assetId": "bg_river_split",
+        "panX": [0, 0],
+        "panY": [0, -240],
+        "scale": [1.0, 1.06],
+        "colorGrade": "normal"
+      },
+      "actors": [
+        {
+          "id": "host_dive",
+          "characterId": "char_host",
+          "sprite": "jump_dive",
+          "zIndex": 25,
+          "x": [540, 540],
+          "y": [360, 920],
+          "widthPx": 380,
+          "scale": [0.9, 0.85],
+          "motion": {
+            "preset": "silhouette_morph",
+            "silhouetteStartLocalFrame": 16,
+            "silhouetteEndLocalFrame": 23
+          },
+          "hideAfterLocalFrame": 24
+        },
+        {
+          "id": "eel_side",
+          "characterId": "char_electric_eel",
+          "sprite": "side_neutral",
+          "zIndex": 22,
+          "showFromLocalFrame": 24,
+          "x": [840, 820],
+          "y": [860, 860],
+          "widthPx": 560,
+          "wearsRoleMarker": "protagonist",
+          "motion": { "preset": "swim_bob", "amplitudePx": 6, "speed": 0.14 },
+          "lipSync": {
+            "mode": "binary_4f",
+            "openSprite": "side_mouth_open",
+            "activeRanges": [[26, 52]]
+          },
+          "eyeTimeline": [
+            { "localFrame": 24, "state": "neutral", "brow": "none", "gaze": "left" },
+            { "localFrame": 54, "state": "angry", "brow": "angry", "gaze": "left" }
+          ]
+        },
+        {
+          "id": "piranha_alive",
+          "characterId": "char_piranha",
+          "sprite": "side_neutral",
+          "zIndex": 21,
+          "showFromLocalFrame": 24,
+          "hideAfterLocalFrame": 70,
+          "x": [280, 310],
+          "y": [860, 860],
+          "widthPx": 480,
+          "motion": { "preset": "hit_shake", "intensityPx": 14, "rotDeg": 5, "activeRanges": [[58, 71]] },
+          "eyeTimeline": [
+            { "localFrame": 24, "state": "neutral", "brow": "flat", "gaze": "right" },
+            { "localFrame": 58, "state": "shocked", "brow": "worried", "gaze": "right" }
+          ]
+        },
+        {
+          "id": "piranha_burnt",
+          "characterId": "char_piranha",
+          "sprite": "body_charred",
+          "zIndex": 21,
+          "showFromLocalFrame": 71,
+          "x": [310, 290],
+          "y": [860, 940],
+          "widthPx": 480,
+          "rotation": [0, -14],
+          "eyeTimeline": [
+            { "localFrame": 71, "state": "dead_x", "brow": "none" }
+          ]
+        }
+      ],
+      "vfx": [
+        {
+          "type": "screen_sprite",
+          "assetId": "vfx_lightning",
+          "startLocalFrame": 58,
+          "durationFrames": 12,
+          "x": 540,
+          "y": 845,
+          "scale": 0.95
+        }
+      ]
+    },
+    {
+      "id": "scene_02_deadpan_snap_scream",
+      "sceneType": "stage",
+      "startFrame": 90,
+      "durationInFrames": 90,
+      "transitionIn": { "type": "punch_zoom_out", "durationFrames": 4, "fromScale": 1.38 },
+      "background": {
+        "assetId": "bg_river_split",
+        "panY": [-240, -240],
+        "scale": [1.08, 1.08],
+        "colorGrade": "normal"
+      },
+      "actors": [
+        {
+          "id": "eel_front",
+          "characterId": "char_electric_eel",
+          "sprite": "front_neutral",
+          "zIndex": 24,
+          "x": 540,
+          "y": 860,
+          "widthPx": 520,
+          "wearsRoleMarker": "protagonist",
+          "motion": {
+            "preset": "deadpan_snap_zoom",
+            "triggerLocalFrame": 30,
+            "holdFrames": 24,
+            "zoomScale": 2.2,
+            "screamSprite": "front_scream"
+          },
+          "eyeTimeline": [
+            { "localFrame": 0, "state": "neutral", "brow": "flat", "gaze": "center" },
+            { "localFrame": 30, "state": "shocked", "brow": "flat", "gaze": "center" },
+            { "localFrame": 54, "state": "neutral", "brow": "none", "gaze": "center" }
+          ]
+        },
+        {
+          "id": "piranha_fg_passby",
+          "characterId": "char_piranha",
+          "sprite": "body_charred",
+          "zIndex": 40,
+          "showFromLocalFrame": 60,
+          "x": [1320, -320],
+          "y": [1160, 1160],
+          "widthPx": 760,
+          "blurPx": 7,
+          "flipX": true,
+          "eyeTimeline": [
+            { "localFrame": 60, "state": "dead_x", "brow": "none" }
+          ]
+        }
+      ],
+      "vfx": [
+        {
+          "type": "speedlines",
+          "startLocalFrame": 30,
+          "durationFrames": 24,
+          "zIndex": 55
+        }
+      ]
+    }
+  ],
+  "subtitles": [
+    { "text": "KALAU", "startFrame": 0, "endFrame": 8 },
+    { "text": "LO", "startFrame": 8, "endFrame": 16 },
+    { "text": "JADI", "startFrame": 16, "endFrame": 24 },
+    { "text": "BELUT", "startFrame": 24, "endFrame": 34 },
+    { "text": "LISTRIK", "startFrame": 34, "endFrame": 46, "highlight": true },
+    { "text": "SEBENARNYA", "startFrame": 90, "endFrame": 100 },
+    { "text": "LO", "startFrame": 100, "endFrame": 108 },
+    { "text": "BUKAN", "startFrame": 108, "endFrame": 120 },
+    { "text": "BELUT!", "startFrame": 120, "endFrame": 144, "highlight": true },
+    { "text": "TAPI", "startFrame": 144, "endFrame": 154 },
+    { "text": "KERABAT", "startFrame": 154, "endFrame": 166 },
+    { "text": "LELE", "startFrame": 166, "endFrame": 180 }
+  ]
+}
