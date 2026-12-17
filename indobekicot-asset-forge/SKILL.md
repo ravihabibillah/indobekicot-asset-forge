@@ -15,7 +15,10 @@ Converts any vertical short-form script (Indonesian or English edutainment, wild
 ## Inputs Expected
 
 1. **User Script / Storyboard**: Narration text, dialogue lines, or topic outline.
-2. **Brand Config**: Load `brand-config.json` from the project root if present; otherwise load [brand-config.example.json](../../../brand-config.example.json) and confirm any custom brand markers (protagonist headwear, antagonist headwear, human host look, watermark handle, and `eyeSystem.mode`).
+2. **Brand Config**: Load `brand-config.json` from the project root if present; otherwise load [brand-config.example.json](../../../brand-config.example.json) and confirm any custom brand markers (protagonist headwear — default **neon green or neon blue ribbed knit beanie / kupluk hijau atau biru neon**, antagonist headwear, watermark handle, and `eyeSystem.mode`).
+   - **Hard Brand Rules**:
+     - The main character (`protagonist`) ALWAYS wears a **neon green (`#39FF14`) or neon blue (`#00D4FF`) ribbed knit beanie (`kupluk`)** — choose `neon_blue` when the character/background is predominantly green, or `neon_green` when predominantly blue/ocean.
+     - **NEVER generate or include the original Indobekicot hijab woman host character.** If a script requires human interaction (e.g., pushing, holding, placing an object), generate isolated photorealistic **human hands/arms only** (`role: "human_hand"`) unless the user explicitly describes a specific custom human character in their script.
 3. **Output Mode** (ask if ambiguous):
    - **Prompt Pack Only**: Outputs `asset-manifest.json` + `prompts.md` (both Nano Banana and Universal formats).
    - **Auto-Generate via Nano Banana**: Also invokes the `image-generator` subagent to generate the actual image files into `projects/<slug>/assets/` using reference-chaining for character and scene consistency.
@@ -44,7 +47,7 @@ Read the user's script line by line and classify the episode into one of three a
    - Use for myth-busting or political/internet satire combining Archetype A/B with YouTube comment cards, Google AI screenshots, or meme cutaway clips.
 
 Identify every beat in the script and tag:
-- **Characters & Role**: `protagonist` (gets configurable protagonist headwear), `antagonist` (gets configurable predator headwear), `sidekick`, `prey`, `human_host`, `ambient_cameo`.
+- **Characters & Role**: `protagonist` (gets the signature **neon green / neon blue knit beanie** headwear), `antagonist` (gets configurable predator headwear), `sidekick`, `prey`, `human_hand` (isolated hand/arm prop when script needs human action — never a recurring hijab woman host), `ambient_cameo`.
 - **Required Camera Angles**: Only request angles justified by the script (`side` is mandatory; add `front` for deadpan/scream beats; add `rear_ots` for dramatic over-the-shoulder reveals).
 - **Required Mouth & Body States**: Map emotional beats using [references/expression-and-pose-matrix.md](./references/expression-and-pose-matrix.md).
 - **Eye Strategy**:
@@ -142,7 +145,7 @@ Also export a clean human-readable `projects/<slug>/prompts.md` grouped by **Bac
 If the user wants automated asset generation right away:
 
 1. Invoke the `image-generator` subagent in **dependency order** (never generate dependent variants before their base sprite!):
-   - **Wave 1 (Parallel)**: Master Backgrounds (`9:16`), Brand Role Marker Props (`1:1`), Human Host Base, and Character Base Sprites (`side_neutral`, `front_neutral`).
+   - **Wave 1 (Parallel)**: Master Backgrounds (`9:16`), Brand Role Marker Props (`1:1`, e.g., neon green/blue beanie on `#FF00FF` magenta chroma), and Character Base Sprites (`side_neutral`, `front_neutral`, optional `human_hand`).
    - **Wave 2 (Reference-Chained Parallel)**: Pass the generated Wave 1 file path as an input reference to `image-generator` for:
      - `side_mouth_open` / `front_scream` (pixel-aligned jaw open edits!)
      - `body_state` variants (charred, sunburned, emaciated, crying, anatomical cutaway)

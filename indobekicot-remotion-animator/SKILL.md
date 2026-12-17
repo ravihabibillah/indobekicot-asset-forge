@@ -51,8 +51,7 @@ If no audio is provided yet, allocate **8 frames per normal word**, **12–16 fr
 Read [references/timeline-schema.md](./references/timeline-schema.md) and [references/motion-grammar-30fps.md](./references/motion-grammar-30fps.md), then author `projects/<slug>/timeline.json`:
 
 1. **Opening Hook (Frames `0..45`)**:
-   - For `"Kalau Kamu Jadi..."` scripts: use `silhouetteMorphIntro` (human host enters/jumps/swims 12–18f → black silhouette `brightness(0)` 6–8f → 1-frame swap to protagonist animal with configured role-marker hat).
-   - For direct skits/storytelling: start on frame 0 with either a `4-frame punchZoomOut` (`1.42 → 1.0`) or immediate mid-action banter.
+   - Start immediately on frame 0 with a `4-frame punchZoomOut` (`1.42 → 1.0`) onto the main protagonist wearing the signature **neon green or neon blue beanie (`kupluk`)**, or use `silhouetteMorphIntro` directly on the protagonist's silhouette (`brightness(0)` 6–8f → 1-frame color reveal). **Do NOT insert any recurring hijab woman host.**
 2. **Scene Framing & Camera Choreography**:
    - Alternate cleanly between **2-shot side-profile debates** (left actor `facing: "right"`, right actor `facing: "left"`), **front-facing deadpan/scream close-ups** (`deadpanSnapZoom` `scale 2.2x`), **fake-3D over-the-shoulder reveals** (`rear_ots` actor blurred `7px` in foreground corner), and **scene-locked AI multi-state cuts** (`kenBurnsPush` `1.0 → 1.06` or `punchZoomOut`).
    - Add an optional `ambientCameoParade` layer (low-opacity background predator/prey passing slowly across lower-midground) during long (>3s) dialogue scenes to match classic Indobekicot depth!

@@ -115,14 +115,15 @@ for (const ch of chars) {
   if (keys.length === 0) {
     errors.push(`Character ${ch.id} has zero sprites.`);
   }
-  if (sprites.side_neutral && !sprites.side_mouth_open && ch.role !== 'ambient_cameo' && ch.role !== 'human_host') {
+  const nonSpeakingRoles = new Set(['ambient_cameo', 'human_hand', 'human_host']);
+  if (sprites.side_neutral && !sprites.side_mouth_open && !nonSpeakingRoles.has(ch.role)) {
     warnings.push(`Character ${ch.id} has side_neutral but no side_mouth_open (needed for 4-frame binary lip-sync if speaking).`);
   }
   for (const [sKey, sp] of Object.entries(sprites)) {
     const sCtx = `${ctx}.sprites.${sKey}`;
     checkFileExists(sp.file, sCtx);
     checkPrompts(sp, sCtx);
-    if (data.eyeSystemMode === 'remotion_procedural_overlay' && ch.role !== 'human_host') {
+    if (data.eyeSystemMode === 'remotion_procedural_overlay' && !nonSpeakingRoles.has(ch.role)) {
       if (!Array.isArray(sp.eyeAnchors) || sp.eyeAnchors.length === 0) {
         if (!sKey.startsWith('rear')) {
           warnings.push(`${sCtx} has no eyeAnchors defined (needed for procedural 2D cartoon eyes).`);

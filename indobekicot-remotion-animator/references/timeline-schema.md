@@ -36,37 +36,27 @@
       },
       "actors": [
         {
-          "id": "actor_host",
-          "characterId": "char_host",
-          "sprite": "jump_dive",
-          "zIndex": 20,
-          "x": [540, 540],
-          "y": [360, 980],
-          "scale": [0.55, 0.55],
-          "rotation": [0, 12],
-          "flipX": false,
-          "motion": { "preset": "silhouette_morph", "silhouetteStartLocalFrame": 18, "silhouetteEndLocalFrame": 25 },
-          "hideAfterLocalFrame": 26
-        },
-        {
           "id": "actor_eel",
           "characterId": "char_electric_eel",
           "sprite": "side_neutral",
           "zIndex": 22,
-          "showFromLocalFrame": 26,
           "x": [780, 760],
           "y": [860, 860],
           "scale": [0.75, 0.75],
           "flipX": false,
           "wearsRoleMarker": "protagonist",
-          "motion": { "preset": "swim_bob", "amplitudePx": 8, "speed": 0.14 },
+          "motion": {
+            "preset": "silhouette_morph",
+            "silhouetteStartLocalFrame": 0,
+            "silhouetteEndLocalFrame": 12
+          },
           "lipSync": {
             "mode": "binary_4f",
             "openSprite": "side_mouth_open",
-            "activeRanges": [[28, 56]]
+            "activeRanges": [[16, 56]]
           },
           "eyeTimeline": [
-            { "localFrame": 26, "state": "neutral", "brow": "none", "gaze": "left" },
+            { "localFrame": 13, "state": "neutral", "brow": "none", "gaze": "left" },
             { "localFrame": 44, "state": "angry", "brow": "angry", "gaze": "left" }
           ]
         }
@@ -132,6 +122,7 @@
 - `"deadpan_snap_zoom"` (`triggerLocalFrame`, `holdFrames`, `zoomScale: 2.25`, `screamSprite?: "front_scream"`)
 - `"silhouette_morph"` (`silhouetteStartLocalFrame`, `silhouetteEndLocalFrame`)
 - `"ambient_cameo"` (auto-applies `opacity: 0.65`, `blur: 1.5px`, subtle water tint)
+- `"flash_speedster"` (`flashPattern: "zigzag_horizontal" | "orbit_loop" | "figure8_dash"`, `flashColor: "#FFE600"`, `flashSecondaryColor: "#FF6D00"`, `flashSpeed: 1.0`, `flashTrailCount: 5`, `flashBounds: { minX, maxX, minY, maxY }`, `activeRanges?: [start, end][]` — superhero Flash lightning trails + glowing afterimages while staying strictly inside the frame!)
 
 ### `vfx[].type` (Built-In Procedural + Sprite VFX)
 - `"speedlines"` — Anime radial white edge speedlines (procedural SVG, animated every 2f!)

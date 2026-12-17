@@ -18,21 +18,6 @@
     ],
     "characters": [
       {
-        "id": "char_host",
-        "species": "Human Host",
-        "role": "human_host",
-        "facingDefault": "front",
-        "wearsRoleMarker": null,
-        "sprites": {
-          "jump_dive": {
-            "file": "assets/characters/char_host_jump_dive.png",
-            "transparentBg": true,
-            "promptNanoBanana": "Full-body studio cutout of the channel human host leaping mid-air forward with knees bent, smiling cheerfully, crisp lighting, isolated on solid pure white #FFFFFF background with zero shadow.",
-            "promptUniversal": "full body cutout smiling host leaping mid-air diving pose, isolated on solid pure white #FFFFFF background, sharp edges --ar 1:1 --no shadow, background"
-          }
-        }
-      },
-      {
         "id": "char_electric_eel",
         "species": "Electric Eel (Electrophorus electricus)",
         "role": "protagonist",
@@ -120,8 +105,8 @@
         "kind": "role_marker",
         "file": "assets/props/prop_protagonist_hat.png",
         "transparentBg": true,
-        "promptNanoBanana": "Clean studio product cutout of a bright pink felt French beret with tiny top stem, crisp lighting, isolated on solid pure white #FFFFFF background, zero shadow.",
-        "promptUniversal": "bright pink felt French beret studio cutout isolated on solid pure white #FFFFFF background --ar 1:1 --no shadow"
+        "promptNanoBanana": "Clean studio product cutout of a vibrant electric neon blue (#00D4FF) cuffed ribbed knit beanie hat (kupluk rajut biru neon), crisp knitted wool texture, slight 3/4 angle, isolated cleanly on solid uniform chroma-key magenta #FF00FF background, zero shadow.",
+        "promptUniversal": "vibrant electric neon blue #00D4FF cuffed ribbed knit beanie hat studio cutout isolated on solid chroma magenta #FF00FF background --ar 1:1 --no shadow, head"
       }
     ],
     "vfx": [

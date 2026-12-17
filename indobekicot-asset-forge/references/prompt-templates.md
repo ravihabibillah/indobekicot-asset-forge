@@ -73,19 +73,23 @@ Use when the character physically interacts with furniture, leaves, moss, or lig
 
 ---
 
-## 3. Configurable Brand Assets (Role Markers & Human Host)
+## 3. Configurable Brand Assets (Neon Beanie Role Marker & Optional Human Hands)
 
 ### 3A. Protagonist & Antagonist Role Markers (Read from `brand-config.json`)
-- **Nano Banana Prompt**:
-  > Clean photorealistic product studio cutout of `[brandConfig.roleMarkers.protagonist.promptDescription — e.g., a bright pink felt French beret with a small top stem, viewed at a slight 3/4 side angle ready to sit on top of an animal's head]`. Soft even studio lighting, crisp fabric texture, isolated cleanly on a solid pure white `#FFFFFF` background (or `#FF00FF` if white), zero drop shadow, centered with generous margin.
+- **Protagonist Signature Headwear — Neon Green or Neon Blue Beanie (`kupluk hijau/biru neon`)**:
+  - Choose **Neon Blue (`#00D4FF`)** for green subjects/habitats (floral foam, plants, forest, murky green rivers) and **Neon Green (`#39FF14`)** for blue/ocean or dark subjects.
+  - **ALWAYS isolate neon green/blue beanies on SOLID CHROMA-KEY MAGENTA `#FF00FF`** (never green `#00FF00` or blue `#0000FF`!) so chroma keying produces zero spill!
+  - **Nano Banana Prompt (Neon Blue Beanie)**:
+    > Clean photorealistic studio product cutout of a vibrant electric neon blue (`#00D4FF`) cuffed ribbed knit beanie hat (kupluk rajut biru neon), viewed at a clean flat side-3/4 angle ready to sit snugly on top of a character's head, crisp knitted wool rib texture, soft even studio lighting, isolated cleanly on a SOLID UNIFORM BRIGHT CHROMA-KEY MAGENTA `#FF00FF` background with ZERO drop shadow and generous margin.
+  - **Nano Banana Prompt (Neon Green Beanie)**:
+    > Clean photorealistic studio product cutout of a vibrant neon lime green (`#39FF14`) cuffed ribbed knit beanie hat (kupluk rajut hijau neon), viewed at a clean flat side-3/4 angle ready to sit snugly on top of a character's head, crisp knitted wool rib texture, soft even studio lighting, isolated cleanly on a SOLID UNIFORM BRIGHT CHROMA-KEY MAGENTA `#FF00FF` background with ZERO drop shadow and generous margin.
+  - **Universal Prompt**:
+    > `vibrant [neon electric blue #00D4FF / neon lime green #39FF14] cuffed ribbed knit beanie hat studio product cutout, crisp knit wool texture, slight 3/4 angle, isolated on solid uniform bright chroma magenta #FF00FF background, zero shadow --ar 1:1 --no head, mannequin, shadow, text`
 
-### 3B. Human Host Pose Pack (Read from `brand-config.json`)
-First generate `host_stand_smile` (or use `brandConfig.humanHost.referenceImagePath`), then **reference-chain** every required pose so the face, clothing, and identity never drift!
-- **`host_jump_dive`** *(for aquatic `"Kalau Kamu Jadi..."` intro)*: Reference-edit from `host_stand_smile` → `"Keep the exact same person, face, outfit, and friendly expression; show full-body side-3/4 pose leaping forward mid-air with knees bent and arms swinging as if jumping off a boat into water, isolated on solid #FFFFFF background, zero shadow."`
-- **`host_swim_horizontal`**: Reference-edit → `"Full-body horizontal swimming pose facing right like Superman diving underwater, arms stretched forward, smiling, isolated on solid #FFFFFF background, zero shadow."`
-- **`host_rope_swing`**: Reference-edit → `"Full-body playful pose gripping a thin diagonal white rope/vine swinging in from upper right, smiling, isolated on solid #FFFFFF background."`
-- **`host_walk_side_bob`** *(1-PNG bob-walk cutout!)*: Reference-edit → `"Full-body strict side profile facing left in a single mid-stride walking pose (one leg forward, one back, arms swinging naturally), smiling calmly, isolated on solid #FFFFFF background, zero shadow."`
-- **`host_ko_flat_floor`**: Reference-edit → `"Full-body comedic knocked-out pose lying flat on the floor with eyes peacefully closed and arms/legs sprawled out, intact glasses and neat outfit, isolated on solid #FFFFFF background."`
+### 3B. Optional Human Interaction Props (Hands-Only — NO Recurring Hijab Host)
+> **Brand Policy**: Do NOT generate any recurring hijab woman host character. When a script calls for human interaction (pushing, pouring, holding, gently placing), use isolated photorealistic **human hands/forearms only** (`role: "human_hand"`), isolated on `#0000FF` cobalt blue (or `#00FF00` green) with the upper arm extending cleanly off the screen edge so it never floats mid-air.
+- **`hand_push_down`**: `"Photorealistic studio cutout of a single bare human forearm and flat palm descending vertically from the top edge pressing forcefully downward, clean natural skin lighting, isolated on solid pure cobalt blue #0000FF background, zero shadow."`
+- **`hand_gentle_place`**: `"Photorealistic studio cutout of two gentle human hands reaching down from the top edge with open palms delicately releasing/placing an object onto water, natural daylight, isolated on solid pure cobalt blue #0000FF background, zero shadow."`
 
 ---
 

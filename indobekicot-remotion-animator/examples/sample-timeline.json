@@ -18,7 +18,7 @@
       "sceneType": "stage",
       "startFrame": 0,
       "durationInFrames": 90,
-      "transitionIn": { "type": "cut" },
+      "transitionIn": { "type": "punch_zoom_out", "durationFrames": 4, "fromScale": 1.42 },
       "background": {
         "assetId": "bg_river_split",
         "panX": [0, 0],
@@ -28,39 +28,26 @@
       },
       "actors": [
         {
-          "id": "host_dive",
-          "characterId": "char_host",
-          "sprite": "jump_dive",
-          "zIndex": 25,
-          "x": [540, 540],
-          "y": [360, 920],
-          "widthPx": 380,
-          "scale": [0.9, 0.85],
-          "motion": {
-            "preset": "silhouette_morph",
-            "silhouetteStartLocalFrame": 16,
-            "silhouetteEndLocalFrame": 23
-          },
-          "hideAfterLocalFrame": 24
-        },
-        {
           "id": "eel_side",
           "characterId": "char_electric_eel",
           "sprite": "side_neutral",
           "zIndex": 22,
-          "showFromLocalFrame": 24,
           "x": [840, 820],
           "y": [860, 860],
           "widthPx": 560,
           "wearsRoleMarker": "protagonist",
-          "motion": { "preset": "swim_bob", "amplitudePx": 6, "speed": 0.14 },
+          "motion": {
+            "preset": "silhouette_morph",
+            "silhouetteStartLocalFrame": 0,
+            "silhouetteEndLocalFrame": 14
+          },
           "lipSync": {
             "mode": "binary_4f",
             "openSprite": "side_mouth_open",
-            "activeRanges": [[26, 52]]
+            "activeRanges": [[20, 52]]
           },
           "eyeTimeline": [
-            { "localFrame": 24, "state": "neutral", "brow": "none", "gaze": "left" },
+            { "localFrame": 15, "state": "neutral", "brow": "none", "gaze": "left" },
             { "localFrame": 54, "state": "angry", "brow": "angry", "gaze": "left" }
           ]
         },

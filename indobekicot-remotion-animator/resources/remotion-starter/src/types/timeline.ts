@@ -130,7 +130,8 @@ export interface ActorMotionSpec {
     | 'hit_shake'
     | 'deadpan_snap_zoom'
     | 'silhouette_morph'
-    | 'ambient_cameo';
+    | 'ambient_cameo'
+    | 'flash_speedster';
   amplitudePx?: number;
   speed?: number;
   hopPx?: number;
@@ -148,6 +149,13 @@ export interface ActorMotionSpec {
   screamSprite?: string;
   silhouetteStartLocalFrame?: number;
   silhouetteEndLocalFrame?: number;
+  // Flash superhero speedster options (fast in-frame zig-zag / orbit + afterimages + lightning trail)
+  flashPattern?: 'zigzag_horizontal' | 'orbit_loop' | 'figure8_dash';
+  flashColor?: string;
+  flashSecondaryColor?: string;
+  flashSpeed?: number;
+  flashTrailCount?: number;
+  flashBounds?: { minX: number; maxX: number; minY: number; maxY: number };
 }
 
 export interface LipSyncSpec {

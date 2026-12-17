@@ -209,6 +209,108 @@ export function computeActorMotion(
   return out;
 }
 
+export interface FlashPose {
+  x: number;
+  y: number;
+  vx: number;
+  vy: number;
+  facingLeft: boolean;
+  tiltDeg: number;
+  speedNorm: number; // 0..1 for stretch & glow
+}
+
+/**
+ * Computes exact in-frame high-speed superhero ("The Flash") trajectory at any 30fps frame.
+ * Guarantees the character dashes rapidly left-right / orbits around while ALWAYS staying inside bounds.
+ */
+export function computeFlashPose(
+  localFrame: number,
+  baseX: number,
+  baseY: number,
+  motion: ActorMotionSpec,
+  defaultFacingLeft = false
+): FlashPose {
+  const b = motion.flashBounds ?? { minX: 220, maxX: 860, minY: 540, maxY: 1120 };
+  const cx = (b.minX + b.maxX) / 2;
+  const cy = (b.minY + b.maxY) / 2;
+  const rx = (b.maxX - b.minX) / 2;
+  const ry = (b.maxY - b.minY) / 2;
+  const spd = motion.flashSpeed ?? 1.0;
+  const pattern = motion.flashPattern ?? 'zigzag_horizontal';
+
+  const evalPos = (f: number): { x: number; y: number } => {
+    const t = f * spd;
+    if (pattern === 'orbit_loop') {
+      // Fast elliptical speedster loop around center of frame
+      const ang = t * 0.42;
+      return {
+        x: cx + Math.cos(ang) * rx,
+        y: cy + Math.sin(ang) * ry,
+      };
+    }
+    if (pattern === 'figure8_dash') {
+      // Dynamic Lissajous figure-8 darting left-right and top-bottom inside frame
+      const ang = t * 0.34;
+      return {
+        x: cx + Math.sin(ang) * rx,
+        y: cy + Math.sin(ang * 2) * ry,
+      };
+    }
+    // Default: 'zigzag_horizontal' — sharp high-speed left↔right dashes across stacked altitude lanes
+    const lanePeriod = 11 / spd; // ~11 frames per full left-to-right or right-to-left dash!
+    const segIdx = Math.floor(f / lanePeriod);
+    const segFrac = (f % lanePeriod) / lanePeriod;
+    // Snappy cubic-in-out dash so it zips blazingly fast across the middle and snaps turns at edges
+    const eased =
+      segFrac < 0.5
+        ? 4 * segFrac * segFrac * segFrac
+        : 1 - Math.pow(-2 * segFrac + 2, 3) / 2;
+    const goingRight = segIdx % 2 === 0;
+    const x = goingRight
+      ? b.minX + (b.maxX - b.minX) * eased
+      : b.maxX - (b.maxX - b.minX) * eased;
+    // Shift altitude smoothly per dash lane so it crisscrosses the frame cleanly
+    const laneHeights = [0.22, 0.78, 0.48, 0.15, 0.85, 0.55];
+    const yStart = b.minY + (b.maxY - b.minY) * laneHeights[segIdx % laneHeights.length];
+    const yEnd = b.minY + (b.maxY - b.minY) * laneHeights[(segIdx + 1) % laneHeights.length];
+    const y = yStart + (yEnd - yStart) * eased + Math.sin(f * 0.9) * 14;
+    return { x, y };
+  };
+
+  // If frame is outside activeRanges, stay cleanly at base position
+  if (!isInRanges(localFrame, motion.activeRanges)) {
+    return {
+      x: baseX,
+      y: baseY,
+      vx: 0,
+      vy: 0,
+      facingLeft: defaultFacingLeft,
+      tiltDeg: 0,
+      speedNorm: 0,
+    };
+  }
+
+  const pNow = evalPos(localFrame);
+  const pPrev = evalPos(Math.max(0, localFrame - 0.5));
+  const vx = (pNow.x - pPrev.x) * 2;
+  const vy = (pNow.y - pPrev.y) * 2;
+  const speed = Math.hypot(vx, vy);
+  const facingLeft = Math.abs(vx) > 2 ? vx < 0 : defaultFacingLeft;
+  // Tilt nose gently along flight trajectory
+  const rawAngle = (Math.atan2(vy, Math.max(25, Math.abs(vx))) * 180) / Math.PI;
+  const tiltDeg = Math.max(-28, Math.min(28, rawAngle)) * (facingLeft ? -1 : 1);
+
+  return {
+    x: pNow.x,
+    y: pNow.y,
+    vx,
+    vy,
+    facingLeft,
+    tiltDeg,
+    speedNorm: Math.min(1, speed / 95),
+  };
+}
+
 export function colorGradeFilter(grade?: ColorGradePreset): string {
   switch (grade) {
     case 'night_blue':

@@ -56,7 +56,7 @@ Use this lookup when scanning a user's script so you never over-generate or miss
 
 | Pattern Detected in Script | Sprites / Assets to Add to `asset-manifest.json` |
 |---|---|
-| `"Kalau kamu / lo jadi [Hewan]..."` | Human host (`jump_dive` for aquatic, `swim_horizontal`, `rope_swing` for arboreal, or `peek_dive` for forest) + protagonist animal `side_neutral` + `protagonist` role marker hat |
+| `"Kalau kamu / lo jadi [Hewan/Objek]..."` | Protagonist `side_neutral` + `front_neutral` wearing the signature **neon green/blue beanie (`kupluk`)** (introduced via 4f `punchZoomOut` or black-silhouette reveal — NO hijab woman host) |
 | Two characters arguing / debating | Both characters need `side_neutral` + `side_mouth_open`. Place one left facing right, one right facing left (flip via `scaleX(-1)` if needed — never generate duplicate left/right sprites!). |
 | Deadpan monologue / surprising fact (`"Sebenarnya lo bukan..."`) | Protagonist `front_neutral` + `front_scream` (for 1-frame snap zoom!) |
 | Giant predator reveal / ambush | Predator `side_neutral` + `side_scream` (jaw wide open) + `antagonist` role marker hat + protagonist `rear_ots` (for blurred foreground OTS reveal!) |
