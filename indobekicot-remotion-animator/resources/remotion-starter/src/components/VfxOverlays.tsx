@@ -377,6 +377,121 @@ export const VfxOverlays: React.FC<VfxOverlaysProps> = ({
               />
             );
           }
+
+          case 'flow_lines': {
+            // Universal smooth laminar or choppy turbulent motion/wind/fluid flow lines
+            const isTurbulent = vfx.mode === 'turbulent';
+            const isVertical = vfx.direction === 'vertical';
+            const mainCol = vfx.color ?? (isTurbulent ? '#FF5E3A' : '#00F0FF');
+            const fadeIn = Math.min(1, f / 6);
+            const fadeOut = Math.min(1, (vfx.durationFrames - f) / 6);
+            const op = Math.max(0, Math.min(1, fadeIn * fadeOut));
+            const dashOffset = -f * (isTurbulent ? 14 : 34);
+
+            if (isVertical) {
+              const lanes = [-310, -205, -110, 110, 205, 310];
+              return (
+                <svg
+                  key={i}
+                  width={1080}
+                  height={1920}
+                  viewBox="0 0 1080 1920"
+                  style={{ position: 'absolute', inset: 0, zIndex, opacity: op, pointerEvents: 'none' }}
+                >
+                  <defs>
+                    <filter id={`flow-glow-v-${i}`} x="-20%" y="-20%" width="140%" height="140%">
+                      <feGaussianBlur stdDeviation="5" result="b" />
+                      <feMerge>
+                        <feMergeNode in="b" />
+                        <feMergeNode in="SourceGraphic" />
+                      </feMerge>
+                    </filter>
+                  </defs>
+                  <g filter={`url(#flow-glow-v-${i})`} fill="none" strokeLinecap="round">
+                    {lanes.map((dx, lIdx) => {
+                      const sx = x + dx * scale;
+                      const bulge = (dx < 0 ? -1 : 1) * (Math.abs(dx) < 160 ? 78 : 42) * scale;
+                      const d = `M ${sx} ${y - 680} C ${sx} ${y - 340}, ${sx + bulge} ${y - 120}, ${sx + bulge} ${y + 40} C ${sx + bulge} ${y + 240}, ${sx} ${y + 420}, ${sx} ${y + 680}`;
+                      return (
+                        <g key={lIdx}>
+                          <path
+                            d={d}
+                            stroke={mainCol}
+                            strokeWidth={6}
+                            strokeDasharray="170 95"
+                            strokeDashoffset={dashOffset - lIdx * 48}
+                            opacity={0.78}
+                          />
+                          {!isTurbulent && (
+                            <path
+                              d={d}
+                              stroke="#FFFFFF"
+                              strokeWidth={2.5}
+                              strokeDasharray="90 175"
+                              strokeDashoffset={dashOffset - lIdx * 48}
+                              opacity={0.9}
+                            />
+                          )}
+                        </g>
+                      );
+                    })}
+                  </g>
+                </svg>
+              );
+            }
+
+            const yOffsets = [-215, -145, -75, 75, 145, 215];
+            return (
+              <svg
+                key={i}
+                width={1080}
+                height={1920}
+                viewBox="0 0 1080 1920"
+                style={{ position: 'absolute', inset: 0, zIndex, opacity: op, pointerEvents: 'none' }}
+              >
+                <defs>
+                  <filter id={`flow-glow-${i}`} x="-20%" y="-20%" width="140%" height="140%">
+                    <feGaussianBlur stdDeviation="5" result="b" />
+                    <feMerge>
+                      <feMergeNode in="b" />
+                      <feMergeNode in="SourceGraphic" />
+                    </feMerge>
+                  </filter>
+                </defs>
+                <g filter={`url(#flow-glow-${i})`} fill="none" strokeLinecap="round">
+                  {yOffsets.map((dy, lIdx) => {
+                    const sy = y + dy * scale;
+                    const arch = (dy < 0 ? -1 : 1) * (Math.abs(dy) < 110 ? 92 : 54) * scale;
+                    const d = isTurbulent
+                      ? `M ${x - 520} ${sy} Q ${x - 220} ${sy + arch * 0.6}, ${x - 40} ${sy + arch} Q ${x + 120} ${sy + arch * 1.4 + Math.sin(f * 0.45 + lIdx) * 28}, ${x + 280} ${sy + arch * 0.5 - Math.cos(f * 0.5 + lIdx) * 32} T ${x + 520} ${sy + Math.sin(f * 0.6 + lIdx) * 36}`
+                      : `M ${x - 540} ${sy} C ${x - 320} ${sy}, ${x - 160} ${sy + arch}, ${x} ${sy + arch} C ${x + 180} ${sy + arch}, ${x + 320} ${sy}, ${x + 540} ${sy}`;
+                    return (
+                      <g key={lIdx}>
+                        <path
+                          d={d}
+                          stroke={mainCol}
+                          strokeWidth={isTurbulent ? 5 : 6.5}
+                          strokeDasharray={isTurbulent ? '65 55' : '200 105'}
+                          strokeDashoffset={dashOffset - lIdx * 42}
+                          opacity={isTurbulent ? 0.72 : 0.85}
+                        />
+                        {!isTurbulent && (
+                          <path
+                            d={d}
+                            stroke="#FFFFFF"
+                            strokeWidth={2.5}
+                            strokeDasharray="95 210"
+                            strokeDashoffset={dashOffset - lIdx * 42}
+                            opacity={0.92}
+                          />
+                        )}
+                      </g>
+                    );
+                  })}
+                </g>
+              </svg>
+            );
+          }
         }
       })}
     </>

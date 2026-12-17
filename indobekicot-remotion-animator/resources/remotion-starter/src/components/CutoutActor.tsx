@@ -426,6 +426,50 @@ export const CutoutActor: React.FC<CutoutActorProps> = ({
     soakFrontierPath = `M ${pts[0][0].toFixed(1)} ${pts[0][1].toFixed(1)} ${lineSegs}`;
   }
 
+  // Optional universal pixel-locked state morph (crossfade or directional wipe between any two aligned sprites)
+  const spriteMorph = actor.spriteMorph;
+  const morphTargetSpec =
+    spriteMorph && character.sprites[spriteMorph.targetSprite]
+      ? character.sprites[spriteMorph.targetSprite]
+      : null;
+
+  let morphRawT = 0;
+  let morphEasedT = 0;
+  if (spriteMorph && morphTargetSpec) {
+    morphRawT = Math.max(
+      0,
+      Math.min(
+        1,
+        (localFrame - spriteMorph.startLocalFrame) /
+          Math.max(1, spriteMorph.endLocalFrame - spriteMorph.startLocalFrame)
+      )
+    );
+    morphEasedT =
+      morphRawT < 0.5
+        ? 4 * morphRawT * morphRawT * morphRawT
+        : 1 - Math.pow(-2 * morphRawT + 2, 3) / 2;
+  }
+
+  const activeHighlightFile =
+    morphTargetSpec && morphRawT >= 0.5 ? morphTargetSpec.file : spriteSpec.file;
+
+  const morphClipPath = (() => {
+    if (!spriteMorph || !morphTargetSpec) return undefined;
+    const pct = (morphEasedT * 100).toFixed(2);
+    switch (spriteMorph.mode) {
+      case 'wipe_down':
+        return `inset(${pct}% 0% 0% 0%)`;
+      case 'wipe_up':
+        return `inset(0% 0% ${pct}% 0%)`;
+      case 'wipe_left':
+        return `inset(0% ${pct}% 0% 0%)`;
+      case 'wipe_right':
+        return `inset(0% 0% 0% ${pct}%)`;
+      default:
+        return undefined;
+    }
+  })();
+
   return (
     <div
       style={{
@@ -441,15 +485,124 @@ export const CutoutActor: React.FC<CutoutActorProps> = ({
       }}
     >
       <div style={{ position: 'relative', width: '100%' }}>
-        <Img
-          src={staticFile(spriteSpec.file)}
-          style={{
-            width: '100%',
-            height: 'auto',
-            display: 'block',
-            filter: soakSpec && wetSpriteSpec ? 'brightness(1.12) saturate(0.82)' : undefined,
-          }}
-        />
+        {spriteMorph && morphTargetSpec ? (
+          <>
+            <Img
+              src={staticFile(morphTargetSpec.file)}
+              style={{
+                width: '100%',
+                height: 'auto',
+                display: 'block',
+                filter: soakSpec && wetSpriteSpec ? 'brightness(1.12) saturate(0.82)' : undefined,
+              }}
+            />
+            {morphRawT < 0.995 && (
+              <Img
+                src={staticFile(spriteSpec.file)}
+                style={{
+                  position: 'absolute',
+                  inset: 0,
+                  width: '100%',
+                  height: 'auto',
+                  display: 'block',
+                  clipPath: morphClipPath,
+                  opacity: morphClipPath ? 1 : 1 - morphEasedT,
+                }}
+              />
+            )}
+          </>
+        ) : (
+          <Img
+            src={staticFile(spriteSpec.file)}
+            style={{
+              width: '100%',
+              height: 'auto',
+              display: 'block',
+              filter: soakSpec && wetSpriteSpec ? 'brightness(1.12) saturate(0.82)' : undefined,
+            }}
+          />
+        )}
+
+        {/* Universal Diegetic Translucent Part Highlights (SourceAlpha-masked feathered color paint on any sprite) */}
+        {actor.partHighlights && actor.partHighlights.length > 0 && !delta.isSilhouette && (
+          <svg
+            viewBox="0 0 1000 1000"
+            preserveAspectRatio="none"
+            style={{
+              position: 'absolute',
+              inset: 0,
+              width: '100%',
+              height: '100%',
+              pointerEvents: 'none',
+            }}
+          >
+            {actor.partHighlights.map((hl, idx) => {
+              if (localFrame < hl.startLocalFrame || localFrame > hl.endLocalFrame) return null;
+              const fadeIn = Math.min(1, (localFrame - hl.startLocalFrame) / 6);
+              const fadeOut = Math.min(1, (hl.endLocalFrame - localFrame) / 8);
+              const pulse = 0.85 + 0.15 * Math.sin((localFrame - hl.startLocalFrame) * 0.4);
+              const alpha = (hl.opacity ?? 0.58) * fadeIn * fadeOut * pulse;
+              if (alpha <= 0.01) return null;
+
+              const cx = hl.x * 1000;
+              const cy = hl.y * 1000;
+              const rw = hl.w * 1000;
+              const rh = hl.h * 1000;
+              const rot = hl.rotationDeg ?? 0;
+              const feather = hl.featherPx ?? 16;
+              const tintId = `part-tint-${actor.id}-${idx}`;
+              const blurId = `part-blur-${actor.id}-${idx}`;
+              const maskId = `part-mask-${actor.id}-${idx}`;
+
+              return (
+                <g key={idx}>
+                  <defs>
+                    <filter id={tintId} colorInterpolationFilters="sRGB">
+                      <feFlood floodColor={hl.color} floodOpacity={1} result="c" />
+                      <feComposite in="c" in2="SourceAlpha" operator="in" />
+                    </filter>
+                    {feather > 0 && (
+                      <filter id={blurId} x="-35%" y="-35%" width="170%" height="170%">
+                        <feGaussianBlur stdDeviation={feather} />
+                      </filter>
+                    )}
+                    <mask id={maskId}>
+                      <rect x={0} y={0} width={1000} height={1000} fill="#000000" />
+                      <g
+                        filter={feather > 0 ? `url(#${blurId})` : undefined}
+                        transform={rot ? `rotate(${rot} ${cx} ${cy})` : undefined}
+                      >
+                        {hl.shape === 'rect' ? (
+                          <rect
+                            x={cx - rw / 2}
+                            y={cy - rh / 2}
+                            width={rw}
+                            height={rh}
+                            rx={Math.min(rw, rh) * 0.25}
+                            fill="#FFFFFF"
+                          />
+                        ) : (
+                          <ellipse cx={cx} cy={cy} rx={rw / 2} ry={rh / 2} fill="#FFFFFF" />
+                        )}
+                      </g>
+                    </mask>
+                  </defs>
+                  <image
+                    href={staticFile(activeHighlightFile)}
+                    x={0}
+                    y={0}
+                    width={1000}
+                    height={1000}
+                    preserveAspectRatio="none"
+                    filter={`url(#${tintId})`}
+                    mask={`url(#${maskId})`}
+                    opacity={alpha}
+                  />
+                </g>
+              );
+            })}
+          </svg>
+        )}
 
         {/* Progressive Bottom-to-Top Capillary Wet Soak Layer (pixel-locked to base brick!) */}
         {soakSpec && wetSpriteSpec && (

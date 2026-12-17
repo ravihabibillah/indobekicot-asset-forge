@@ -184,6 +184,27 @@ export interface SoakFillSpec {
   showMeter?: boolean;
 }
 
+export interface PartHighlightSpec {
+  shape?: 'ellipse' | 'rect';
+  x: number; // 0..1 relative to sprite width
+  y: number; // 0..1 relative to sprite height
+  w: number; // 0..1 relative to sprite width
+  h: number; // 0..1 relative to sprite height
+  rotationDeg?: number;
+  color: string; // e.g., '#FF2626', '#22FF77', '#FFE600'
+  opacity?: number; // default 0.58
+  featherPx?: number; // SVG blur radius in 0..1000 space (default 16)
+  startLocalFrame: number;
+  endLocalFrame: number;
+}
+
+export interface SpriteMorphSpec {
+  targetSprite: string;
+  mode?: 'crossfade' | 'wipe_down' | 'wipe_up' | 'wipe_left' | 'wipe_right';
+  startLocalFrame: number;
+  endLocalFrame: number;
+}
+
 export interface SceneActorSpec {
   id: string;
   characterId: string;
@@ -205,6 +226,8 @@ export interface SceneActorSpec {
   lipSync?: LipSyncSpec;
   eyeTimeline?: EyeKeyframe[];
   soakFill?: SoakFillSpec;
+  spriteMorph?: SpriteMorphSpec;
+  partHighlights?: PartHighlightSpec[];
 }
 
 export interface ScenePropSpec {
@@ -235,7 +258,8 @@ export interface VfxLayerSpec {
     | 'red_x'
     | 'kda_badge'
     | 'minecraft_smoke'
-    | 'screen_sprite';
+    | 'screen_sprite'
+    | 'flow_lines';
   startLocalFrame: number;
   durationFrames: number;
   assetId?: string;
@@ -244,6 +268,9 @@ export interface VfxLayerSpec {
   scale?: number;
   count?: number;
   text?: string;
+  mode?: 'smooth' | 'turbulent';
+  direction?: 'horizontal' | 'vertical';
+  color?: string;
   fromNumber?: number;
   toNumber?: number;
   zIndex?: number;
