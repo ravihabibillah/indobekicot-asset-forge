@@ -13,17 +13,22 @@ import type {
   EyeKeyframe,
   GenericAssetSpec,
   SceneActorSpec,
+  SubtitleBeat,
 } from '../types/timeline';
 import { CartoonEyeOverlay } from './CartoonEyeOverlay';
+import { CartoonMouthOverlay } from './CartoonMouthOverlay';
 
 interface CutoutActorProps {
   actor: SceneActorSpec;
   character: CharacterAssetSpec;
   localFrame: number;
+  globalFrame: number;
   sceneDuration: number;
   brand: BrandConfig;
   eyeSystemMode: 'remotion_procedural_overlay' | 'baked_in_image';
   propAssetMap: Map<string, GenericAssetSpec>;
+  audioOpenness?: number;
+  subtitles?: SubtitleBeat[];
 }
 
 function getActiveEyeKeyframe(
@@ -75,10 +80,13 @@ export const CutoutActor: React.FC<CutoutActorProps> = ({
   actor,
   character,
   localFrame,
+  globalFrame,
   sceneDuration,
   brand,
   eyeSystemMode,
   propAssetMap,
+  audioOpenness,
+  subtitles = [],
 }) => {
   if (actor.showFromLocalFrame !== undefined && localFrame < actor.showFromLocalFrame) {
     return null;
@@ -103,16 +111,47 @@ export const CutoutActor: React.FC<CutoutActorProps> = ({
     }
   }
 
-  // Resolve active sprite (scream snap overrides lipSync, lipSync overrides base)
+  // Resolve active sprite (scream snap overrides lipSync; audio_procedural keeps clean base sprite + SVG talking mouth)
+  const useProceduralMouth = actor.lipSync?.mode === 'audio_procedural';
   let spriteKey = actor.sprite;
   if (delta.isScreamSnap && actor.motion?.screamSprite && character.sprites[actor.motion.screamSprite]) {
     spriteKey = actor.motion.screamSprite;
-  } else if (isMouthOpenAtFrame(localFrame, actor.lipSync) && actor.lipSync?.openSprite && character.sprites[actor.lipSync.openSprite]) {
+  } else if (
+    !useProceduralMouth &&
+    isMouthOpenAtFrame(localFrame, actor.lipSync) &&
+    actor.lipSync?.openSprite &&
+    character.sprites[actor.lipSync.openSprite]
+  ) {
     spriteKey = actor.lipSync.openSprite;
   }
 
   const spriteSpec = character.sprites[spriteKey] ?? Object.values(character.sprites)[0];
   if (!spriteSpec) return null;
+
+  const isAudioSpeaking =
+    useProceduralMouth &&
+    !delta.isScreamSnap &&
+    !delta.isSilhouette &&
+    isInRanges(localFrame, actor.lipSync?.activeRanges);
+  const fallbackSyllableOpen =
+    0.46 + 0.34 * Math.sin(localFrame * 0.72) + 0.16 * Math.sin(localFrame * 1.45);
+  const resolvedOpenness =
+    audioOpenness !== undefined
+      ? audioOpenness
+      : Math.max(0.12, Math.min(0.95, fallbackSyllableOpen));
+  const activeVocalOpen = isAudioSpeaking ? Math.max(0, Math.min(1, resolvedOpenness)) : 0;
+  // Subtle physical vocal squash-and-stretch on stressed syllables so the character breathes while speaking
+  const vocalScaleX = 1 - activeVocalOpen * 0.014;
+  const vocalScaleY = 1 + activeVocalOpen * 0.024;
+  const vocalDy = -activeVocalOpen * 3.5;
+
+  const renderProceduralMouth =
+    eyeSystemMode === 'remotion_procedural_overlay' &&
+    character.role !== 'human_host' &&
+    character.role !== 'human_hand' &&
+    !delta.isSilhouette &&
+    !delta.isScreamSnap &&
+    Boolean(spriteSpec.mouthAnchor);
 
   const widthPx = actor.widthPx ?? 640;
   const totalScale = baseScale * delta.dScale;
@@ -341,14 +380,60 @@ export const CutoutActor: React.FC<CutoutActorProps> = ({
   if (totalBlur > 0) filterParts.push(`blur(${totalBlur}px)`);
   if (delta.extraFilter) filterParts.push(delta.extraFilter);
 
+  // Optional bottom-to-top organic capillary absorption layer (soakFill)
+  const soakSpec = actor.soakFill;
+  const wetSpriteSpec =
+    soakSpec && character.sprites[soakSpec.wetSprite]
+      ? character.sprites[soakSpec.wetSprite]
+      : null;
+
+  let soakPct = 0;
+  let soakWavePath = '';
+  let soakFrontierPath = '';
+  if (soakSpec && wetSpriteSpec) {
+    const rawT = Math.max(
+      0,
+      Math.min(
+        1,
+        (localFrame - soakSpec.startLocalFrame) /
+          Math.max(1, soakSpec.endLocalFrame - soakSpec.startLocalFrame)
+      )
+    );
+    // Lucas-Washburn-inspired natural capillary wicking curve (brisk start, gentle top-off)
+    const easedT = 1 - Math.pow(1 - rawT, 1.32);
+    const p0 = soakSpec.startPct ?? 0.05;
+    const p1 = soakSpec.endPct ?? 1.0;
+    soakPct = p0 + (p1 - p0) * easedT;
+
+    const topN = (soakSpec.brickTopNorm ?? 0.273) * 1000;
+    const botN = (soakSpec.brickBottomNorm ?? 0.727) * 1000;
+    // Extend slightly above topN at 100% so soft blur fully covers the very top bevel
+    const lineY = botN - soakPct * (botN - (topN - 18));
+    const waveAmp = soakPct > 0.96 ? ((1 - soakPct) / 0.04) * 14 : 14;
+    const pts: Array<[number, number]> = [];
+    const steps = 28;
+    for (let s = 0; s <= steps; s++) {
+      const px = (s / steps) * 1000;
+      const u = s / steps;
+      const wy =
+        lineY +
+        Math.sin(u * Math.PI * 5 + localFrame * 0.11) * waveAmp +
+        Math.cos(u * Math.PI * 9 - localFrame * 0.07) * (waveAmp * 0.45);
+      pts.push([px, wy]);
+    }
+    const lineSegs = pts.map(([px, py]) => `L ${px.toFixed(1)} ${py.toFixed(1)}`).join(' ');
+    soakWavePath = `M 0 1000 L 0 ${pts[0][1].toFixed(1)} ${lineSegs} L 1000 1000 Z`;
+    soakFrontierPath = `M ${pts[0][0].toFixed(1)} ${pts[0][1].toFixed(1)} ${lineSegs}`;
+  }
+
   return (
     <div
       style={{
         position: 'absolute',
         left: baseX + delta.dx,
-        top: baseY + delta.dy,
+        top: baseY + delta.dy + vocalDy,
         width: widthPx,
-        transform: `translate(-50%, -50%) scale(${totalScale}) rotate(${baseRot + delta.dRot}deg) scaleX(${isFlipped ? -1 : 1})`,
+        transform: `translate(-50%, -50%) scale(${totalScale}) rotate(${baseRot + delta.dRot}deg) scaleX(${(isFlipped ? -1 : 1) * vocalScaleX}) scaleY(${vocalScaleY})`,
         opacity: totalOpacity,
         filter: filterParts.length ? filterParts.join(' ') : undefined,
         zIndex: actor.zIndex ?? 20,
@@ -358,8 +443,143 @@ export const CutoutActor: React.FC<CutoutActorProps> = ({
       <div style={{ position: 'relative', width: '100%' }}>
         <Img
           src={staticFile(spriteSpec.file)}
-          style={{ width: '100%', height: 'auto', display: 'block' }}
+          style={{
+            width: '100%',
+            height: 'auto',
+            display: 'block',
+            filter: soakSpec && wetSpriteSpec ? 'brightness(1.12) saturate(0.82)' : undefined,
+          }}
         />
+
+        {/* Progressive Bottom-to-Top Capillary Wet Soak Layer (pixel-locked to base brick!) */}
+        {soakSpec && wetSpriteSpec && (
+          <svg
+            viewBox="0 0 1000 1000"
+            style={{
+              position: 'absolute',
+              inset: 0,
+              width: '100%',
+              height: '100%',
+              overflow: 'visible',
+              pointerEvents: 'none',
+            }}
+          >
+            <defs>
+              <filter id={`soak-feather-${actor.id}`} x="-10%" y="-10%" width="120%" height="120%">
+                <feGaussianBlur stdDeviation="7" />
+              </filter>
+              <mask id={`soak-mask-${actor.id}`}>
+                <rect x={0} y={0} width={1000} height={1000} fill="#000000" />
+                <path
+                  d={soakWavePath}
+                  fill="#FFFFFF"
+                  filter={`url(#soak-feather-${actor.id})`}
+                />
+              </mask>
+              <clipPath id={`soak-brick-clip-${actor.id}`}>
+                <rect x={102} y={272} width={793} height={456} rx={12} />
+              </clipPath>
+            </defs>
+
+            {/* Pixel-aligned deep wet emerald sprite revealed smoothly bottom-to-top */}
+            <image
+              href={staticFile(wetSpriteSpec.file)}
+              x={0}
+              y={0}
+              width={1000}
+              height={1000}
+              preserveAspectRatio="none"
+              mask={`url(#soak-mask-${actor.id})`}
+            />
+
+            {/* Soft dark-emerald capillary absorption frontier band along the rising wet edge */}
+            {soakPct > 0.06 && soakPct < 0.97 && (
+              <g clipPath={`url(#soak-brick-clip-${actor.id})`}>
+                <path
+                  d={soakFrontierPath}
+                  fill="none"
+                  stroke="#0C2A14"
+                  strokeWidth={18}
+                  opacity={0.38}
+                  filter={`url(#soak-feather-${actor.id})`}
+                />
+                <path
+                  d={soakFrontierPath}
+                  fill="none"
+                  stroke="#7CE8FF"
+                  strokeWidth={5}
+                  opacity={0.42}
+                />
+              </g>
+            )}
+
+            {/* Delicate escaping air bubbles rising gently off the top while foam absorbs water */}
+            {soakSpec.showBubbles !== false && soakPct > 0.08 && soakPct < 0.97 && (
+              <g>
+                {Array.from({ length: 8 }).map((_, bIdx) => {
+                  const cycle = 28;
+                  const phase = ((localFrame + bIdx * 5) % cycle) / cycle;
+                  const bx = 185 + ((bIdx * 97) % 630) + Math.sin(phase * Math.PI * 2 + bIdx) * 18;
+                  const by = 278 - phase * 195;
+                  const br = 7 + (bIdx % 3) * 4;
+                  const bop = Math.sin(phase * Math.PI) * 0.78;
+                  return (
+                    <g key={bIdx} opacity={bop}>
+                      <circle
+                        cx={bx}
+                        cy={by}
+                        r={br}
+                        fill="rgba(180, 245, 255, 0.35)"
+                        stroke="#FFFFFF"
+                        strokeWidth={2.5}
+                      />
+                      <circle cx={bx - br * 0.3} cy={by - br * 0.3} r={br * 0.25} fill="#FFFFFF" />
+                    </g>
+                  );
+                })}
+              </g>
+            )}
+          </svg>
+        )}
+
+        {/* Minimal crisp capillary soak percentage badge (0% -> 100%, clear below brick in open water) */}
+        {soakSpec && wetSpriteSpec && soakSpec.showMeter !== false && (
+          <div
+            style={{
+              position: 'absolute',
+              left: '50%',
+              top: '84%',
+              transform: `translate(-50%, -50%) scale(${soakPct >= 0.995 ? 1.1 : 1.0})`,
+              backgroundColor: 'rgba(12, 24, 28, 0.78)',
+              border: `3px solid ${soakPct >= 0.995 ? '#39FF88' : '#4EE4FF'}`,
+              borderRadius: 999,
+              padding: '8px 18px',
+              display: 'flex',
+              alignItems: 'center',
+              gap: 8,
+              boxShadow: '0 8px 24px rgba(0,0,0,0.45)',
+              zIndex: 40,
+            }}
+          >
+            <svg width={24} height={24} viewBox="0 0 24 24">
+              <path
+                d="M12 2.5 C12 2.5 5 10.2 5 15 A7 7 0 0 0 19 15 C19 10.2 12 2.5 12 2.5 Z"
+                fill={soakPct >= 0.995 ? '#39FF88' : '#4EE4FF'}
+              />
+            </svg>
+            <span
+              style={{
+                fontFamily: brand.subtitleStyle.fontFamily,
+                fontWeight: 900,
+                fontSize: 30,
+                color: soakPct >= 0.995 ? '#39FF88' : '#FFFFFF',
+                letterSpacing: '0.02em',
+              }}
+            >
+              {`${Math.round(soakPct * 100)}%`}
+            </span>
+          </div>
+        )}
 
         {/* Dynamic 12-state SVG Cartoon Eyes + Eyebrows + Gaze */}
         {renderProceduralEyes && spriteSpec.eyeAnchors && (
@@ -371,6 +591,20 @@ export const CutoutActor: React.FC<CutoutActorProps> = ({
             gaze={eyeKf?.gaze ?? 'center'}
             localFrame={localFrame}
             eyeColors={brand.eyeSystem}
+          />
+        )}
+
+        {/* Audio-Reactive Procedural Talking Mouth (persistent lip line + smooth vowel jaw motion) */}
+        {renderProceduralMouth && spriteSpec.mouthAnchor && (
+          <CartoonMouthOverlay
+            anchor={spriteSpec.mouthAnchor}
+            spriteWidth={widthPx}
+            globalFrame={globalFrame}
+            openness={activeVocalOpen}
+            isSpeaking={isAudioSpeaking}
+            subtitles={subtitles}
+            eyeState={eyeKf?.state ?? 'neutral'}
+            outlineColor={brand.eyeSystem.outlineColor}
           />
         )}
 

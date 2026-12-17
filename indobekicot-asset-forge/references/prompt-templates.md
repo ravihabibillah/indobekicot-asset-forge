@@ -6,10 +6,12 @@ All templates are reverse-engineered from 22 Indobekicot videos (22,278 frames @
 
 ## Global Isolation & Consistency Rules
 
-1. **Background Isolation for 2D Cutouts (Characters & Props)**:
-   - Use **`solid pure white #FFFFFF studio background, zero floor shadow, zero ambient occlusion shadow, sharp clean edges`** for dark/colorful animals (catfish, bears, ants, sharks, birds, red grouper).
-   - Use **`solid uniform chroma-key magenta #FF00FF background, no color spill, sharp clean silhouette`** for white/silvery animals (white stork, white mute swan, milkfish, pearlfish, white nurse cap) so white feathers/scales never blend into the background!
-   - Use **`solid uniform pure black #000000 background`** for **additive VFX sprites** (electric lightning bolts, glowing stink aura, sparkle heart wreath, steam wisps) so Remotion can render them with `mixBlendMode: "screen"` cleanly!
+1. **Background Isolation for 2D Cutouts (Characters & Props)** — always choose a chroma color completely absent from the subject and run `scripts/chroma_cutout.mjs` (`auto` + despill + 1px matte choke):
+   - **`#0000FF` solid pure cobalt blue** *(Recommended default for green/warm subjects)*: Use for green objects/plants/floral foam (even with pinkish open mouths!), yellow sponges, warm ceramic vases, flowers, and human hands (`human_hand`).
+   - **`#FF00FF` solid uniform chroma-key magenta**: Use for electric neon blue/green beanies (`prop_protagonist_hat`) and white/silvery animals (stork, swan, milkfish) so cyan/blue/white never keys out.
+   - **`#00FF00` solid uniform bright chroma green**: Use for brushed silver/metallic props (knives, blades, hooks) so reflective steel stays neutral silver with zero blue tint.
+   - **`#FFFFFF` solid pure white studio background**: Fallback for dark multi-color animals with zero white edges when matting cleanly.
+   - **`#000000` solid pure pitch-black background**: Use for **additive VFX sprites** (water splash crowns, lightning bolts, glowing stink aura, steam wisps) rendered with `mixBlendMode: "screen"`.
 2. **Reference-Chaining Rule (Mandatory for Lip-Sync & State Swaps)**:
    - NEVER generate `side_mouth_open` from text alone! Always generate `side_neutral` first, then run a **reference-guided image edit** (Nano Banana / Gemini image edit / Flux Kontext / GPT Image edit) instructing the model to keep 100% of body geometry, scale texture, lighting, and silhouette identical while ONLY opening the jaw/mouth. This guarantees zero body jitter during 4-frame binary lip-sync swaps!
 3. **Eye Mode Rule**:

@@ -93,6 +93,7 @@ Create `projects/<slug>/asset-manifest.json` following this exact structure (req
             "transparentBg": true,
             "generationMethod": "base_cutout",
             "eyeAnchors": [{ "x": 0.24, "y": 0.36, "radius": 0.045 }],
+            "mouthAnchor": { "x": 0.22, "y": 0.56, "width": 0.20 },
             "hatAnchor": { "x": 0.32, "y": 0.16, "scale": 0.28, "rotationDeg": -6 },
             "promptNanoBanana": "...",
             "promptUniversal": "..."
@@ -126,7 +127,7 @@ Create `projects/<slug>/asset-manifest.json` following this exact structure (req
 }
 ```
 
-> **Coordinate Convention**: `eyeAnchors` and `hatAnchor` use normalized `[0..1]` coordinates relative to each sprite's own image width and height (`x=0` left edge, `y=0` top edge). Adjust after visual inspection once images are generated!
+> **Coordinate Convention**: `eyeAnchors`, `mouthAnchor` (optional — enables smooth audio-reactive `<CartoonMouthOverlay />` on clean neutral faces without show/hide blinking), and `hatAnchor` use normalized `[0..1]` coordinates relative to each sprite's own image width and height (`x=0` left edge, `y=0` top edge). Omit `mouthAnchor` on sprites with baked-in special mouths (`front_scream`, `body_cutaway`, `body_soaked_happy`). Adjust after visual inspection once images are generated!
 
 ### Step 3 — Craft Precision Prompts (Nano Banana + Universal)
 
@@ -150,7 +151,8 @@ If the user wants automated asset generation right away:
      - `side_mouth_open` / `front_scream` (pixel-aligned jaw open edits!)
      - `body_state` variants (charred, sunburned, emaciated, crying, anatomical cutaway)
      - Archetype B **scene-locked multi-state plates** (edit the locked base plate to change pose/prop/time-of-day without moving the camera!)
-2. **Background Removal for Cutouts**: For isolated character/prop PNGs generated on a solid chroma/white background, run background keying/matting or verify alpha transparency cleanly before animation, and visually inspect generated sprites with `read_file` to fine-tune `eyeAnchors` and `hatAnchor` coordinates in `asset-manifest.json`.
+2. **Halo-Free Background Removal & Anchor Calibration**: Run `.agents/skills/indobekicot-asset-forge/scripts/chroma_cutout.mjs` (`auto` corner sampling + full despill + 1px alpha matte choke) on every isolated chroma cutout to eliminate JPEG edge fringes, composite a quick neutral-grey QA sheet to confirm clean alpha edges, and visually inspect generated sprites with `read_file` to calibrate `eyeAnchors`, `mouthAnchor`, and `hatAnchor` in `asset-manifest.json`.
+   - For scripts involving physical transformations (*slicing open*, *soaking over time*), also generate the action tool prop (e.g., knife on `#00FF00`), mirrored 3D sliced interior halves, or a pixel-locked clean wet/altered state sprite (`body_soaked_clean`) for progressive masking.
 
 ### Step 5 — Validate Manifest Readiness
 

@@ -104,6 +104,30 @@ async function main() {
     }
   }
 
+  // Compute smoothed 30FPS jawOpenness (0..1) for audio_procedural CartoonMouthOverlay lip-sync
+  const activeDbs = frames.filter((x) => x.speechActive).map((x) => x.db).sort((a, b) => a - b);
+  const floorDb = activeDbs.length ? Math.min(SPEECH_DB_THRESHOLD + 4, activeDbs[Math.floor(activeDbs.length * 0.08)]) : -28;
+  const ceilDb = activeDbs.length ? Math.max(floorDb + 10, activeDbs[Math.floor(activeDbs.length * 0.94)]) : -9.5;
+  const rawOpen = frames.map((fr) => {
+    if (fr.db <= SPEECH_DB_THRESHOLD + 2) return 0;
+    const norm = Math.max(0, Math.min(1, (fr.db - floorDb) / Math.max(6, ceilDb - floorDb)));
+    return Math.pow(norm, 1.15);
+  });
+  const articulated = rawOpen.map((v, i) => {
+    if (v <= 0.02) return 0;
+    const prev = rawOpen[Math.max(0, i - 1)];
+    const next = rawOpen[Math.min(rawOpen.length - 1, i + 1)];
+    if (v < prev && v < next) return Math.max(0.08, v * 0.72);
+    if (v > prev && v > next) return Math.min(1, v * 1.12);
+    return v;
+  });
+  const jawOpenness = articulated.map((v, i) => {
+    if (frames[i].db <= SPEECH_DB_THRESHOLD + 0.5) return 0;
+    const p = articulated[Math.max(0, i - 1)];
+    const n = articulated[Math.min(articulated.length - 1, i + 1)];
+    return Number(Math.max(0, Math.min(1, 0.2 * p + 0.6 * v + 0.2 * n)).toFixed(3));
+  });
+
   const out = {
     sourceFile: path.basename(audioPath),
     fps: FPS,
@@ -114,12 +138,22 @@ async function main() {
     speechRanges,
     lipSync4fOpenRanges: mouthOpenRanges,
     audioOnsetFrames: onsetFrames,
+    jawOpenness,
     frames
   };
 
-  fs.mkdirSync(path.dirname(path.resolve(outJsonPath)), { recursive: true });
-  fs.writeFileSync(outJsonPath, JSON.stringify(out, null, 2));
+  const resolvedOut = path.resolve(outJsonPath);
+  fs.mkdirSync(path.dirname(resolvedOut), { recursive: true });
+  fs.writeFileSync(resolvedOut, JSON.stringify(out, null, 2));
+
+  // Also emit lightweight audio-envelope.json beside output for compact Remotion bundling
+  const envelopePath = path.join(path.dirname(resolvedOut), 'audio-envelope.json');
+  fs.writeFileSync(
+    envelopePath,
+    JSON.stringify({ fps: FPS, durationInFrames: totalFrames, openness: jawOpenness })
+  );
   console.log(`Extracted 30FPS audio beats: ${totalFrames}f (${out.durationSeconds}s) | speech=${out.speechActivePct}% | ranges=${speechRanges.length} | onsets=${onsetFrames.length} -> ${outJsonPath}`);
+  console.log(`Wrote compact jaw openness envelope -> ${envelopePath}`);
 }
 
 main().catch((e) => { console.error(e); process.exit(1); });

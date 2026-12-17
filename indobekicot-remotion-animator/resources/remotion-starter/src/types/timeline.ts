@@ -34,10 +34,17 @@ export interface NormalizedAnchor {
   rotationDeg?: number;
 }
 
+export interface MouthAnchor {
+  x: number; // 0..1 relative to sprite width
+  y: number; // 0..1 relative to sprite height
+  width?: number; // 0..1 relative to sprite width (default 0.2)
+}
+
 export interface SpriteAssetSpec {
   file: string;
   transparentBg?: boolean;
   eyeAnchors?: NormalizedAnchor[];
+  mouthAnchor?: MouthAnchor;
   hatAnchor?: NormalizedAnchor;
 }
 
@@ -159,10 +166,22 @@ export interface ActorMotionSpec {
 }
 
 export interface LipSyncSpec {
-  mode: 'binary_4f' | 'explicit_open_ranges';
+  mode: 'binary_4f' | 'explicit_open_ranges' | 'audio_procedural';
   openSprite: string;
   activeRanges: [number, number][];
   cadenceFrames?: number; // default 4
+}
+
+export interface SoakFillSpec {
+  wetSprite: string;
+  startLocalFrame: number;
+  endLocalFrame: number;
+  startPct?: number; // 0..1 default 0.05
+  endPct?: number; // 0..1 default 1.0
+  brickTopNorm?: number; // default 0.273
+  brickBottomNorm?: number; // default 0.727
+  showBubbles?: boolean;
+  showMeter?: boolean;
 }
 
 export interface SceneActorSpec {
@@ -185,6 +204,7 @@ export interface SceneActorSpec {
   motion?: ActorMotionSpec;
   lipSync?: LipSyncSpec;
   eyeTimeline?: EyeKeyframe[];
+  soakFill?: SoakFillSpec;
 }
 
 export interface ScenePropSpec {

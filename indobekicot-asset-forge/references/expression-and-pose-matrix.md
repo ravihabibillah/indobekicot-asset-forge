@@ -37,16 +37,21 @@ The black dot pupil can shift smoothly or snap to: `center`, `left`, `right`, `u
 
 ---
 
-## 2. Mouth & Sprite-Swap Requirements (What MUST Be Generated as Images)
+## 2. Mouth & Lip-Sync Requirements (Audio-Procedural vs. Sprite Swaps)
 
-Because mouths deform the photorealistic animal anatomy (jaw, beak, teeth, throat), mouth changes are handled via **pixel-aligned PNG swaps**:
+- **Default Talking Mode (`lipSync.mode: "audio_procedural"` — Recommended)**:
+  - Keep a clean neutral base sprite (`front_neutral` / `side_neutral`) and define `mouthAnchor: { x, y, width }` in `asset-manifest.json`.
+  - `<CartoonMouthOverlay />` draws a **persistent emotion-matched resting lip line** when silent (so the mouth never blinks/vanishes like a show/hide toggle!) and smoothly animates jaw openness + word-aware vowel shapes (`A/E/O/M`, teeth, tongue) directly from the 30FPS voiceover envelope.
+- **Pixel-Aligned Special Mouth & Body-State Swaps (Generate as Reference-Chained Images)**:
+  - Still generate `side_mouth_open` / `front_mouth_open` for realistic animal jaws/beaks when anatomical `binary_4f` jaw hinging is desired, and always generate dedicated special faces (`front_scream`, `body_cutaway`, `body_soaked_clean` / `body_soaked_happy`) with `mouthAnchor` omitted so they stay unobstructed.
 
-| Mouth State | When Required | Asset Cost | Animation Rule in 30FPS |
+| Mouth / State | When Required | Asset Cost | Animation Rule in 30FPS |
 |---|---|---|---|
-| `closed` (`side_neutral` / `front_neutral`) | Always (mandatory base sprite) | 1 base image | Default hold state & silence frames |
-| `open_talk` (`side_mouth_open` / `front_mouth_open`) | Every speaking character | 1 ref-edited image per speaking angle | Swaps `closed ↔ open_talk` every **4 frames (133ms)** synced to speech audio |
-| `wide_scream` (`front_scream` / `side_scream`) | Only when script has loud shock, roar, bite, or huge laugh | 1 ref-edited image | Triggered on `deadpanSnapZoom` (`scale 2.2x`) or predator lunge |
-| `special_lure` / `biting` | Script-specific biology (snapping turtle worm tongue, biting flesh, sucking jellyfish, anal teeth) | 1 ref-edited image | Held during biological demonstration beat |
+| `neutral` + `mouthAnchor` (`audio_procedural`) | Default for speaking characters & anthropomorphized objects | 0 extra sprites | Smooth 30FPS audio-envelope jaw + vowel morphing; persistent resting lip line on silence |
+| `open_talk` (`side_mouth_open` / `front_mouth_open`) | Optional realistic animal jaw/beak `binary_4f` swap | 1 ref-edited image | Swaps `closed ↔ open_talk` every **4 frames (133ms)** synced to speech audio |
+| `wide_scream` (`front_scream` / `side_scream`) | Loud shock, roar, underwater panic, or `deadpanSnapZoom` | 1 ref-edited image | Triggered on `deadpanSnapZoom` (`scale 1.65–2.25x`) or panic beats |
+| `cut_half_left/right` + tool prop (`knife`) | Script reveals interior (`"on the inside..."`) | 1 tool + 1 half (mirrored) | Animate physical slice-down + split-open separation instead of static cutaway jump-cut |
+| `body_soaked_clean` (pixel-locked state) | Script describes gradual soaking/filling over time | 1 pixel-locked variant | Driven by `soakFill` wavy bottom-to-top capillary mask (`0% → 100%`) |
 
 ---
 

@@ -31,6 +31,7 @@ export type IndobekicotVideoProps = {
   timeline: TimelineSpec;
   manifest: AssetManifest;
   brand: BrandConfig;
+  audioOpennessTrack?: number[];
 };
 
 const SceneRenderer: React.FC<{
@@ -40,8 +41,15 @@ const SceneRenderer: React.FC<{
   bgMap: Map<string, GenericAssetSpec>;
   charMap: Map<string, CharacterAssetSpec>;
   propMap: Map<string, GenericAssetSpec>;
-}> = ({ scene, manifest, brand, bgMap, charMap, propMap }) => {
+  audioOpennessTrack?: number[];
+  subtitles: TimelineSpec['subtitles'];
+}> = ({ scene, manifest, brand, bgMap, charMap, propMap, audioOpennessTrack, subtitles }) => {
   const localFrame = useCurrentFrame();
+  const globalFrame = scene.startFrame + localFrame;
+  const audioOpenness =
+    audioOpennessTrack && audioOpennessTrack.length > 0
+      ? (audioOpennessTrack[globalFrame] ?? 0)
+      : undefined;
   const dur = scene.durationInFrames;
 
   // Entry transition (punch_zoom_out 4-6f or 4f slide-wipe)
@@ -208,10 +216,13 @@ const SceneRenderer: React.FC<{
             actor={act}
             character={ch}
             localFrame={localFrame}
+            globalFrame={globalFrame}
             sceneDuration={dur}
             brand={brand}
             eyeSystemMode={manifest.eyeSystemMode}
             propAssetMap={propMap}
+            audioOpenness={audioOpenness}
+            subtitles={subtitles}
           />
         );
       })}
@@ -269,6 +280,7 @@ export const IndobekicotVideo: React.FC<IndobekicotVideoProps> = ({
   timeline,
   manifest,
   brand,
+  audioOpennessTrack,
 }) => {
   const bgMap = new Map<string, GenericAssetSpec>([
     ...(manifest.assets.backgrounds ?? []).map((b) => [b.id, b] as const),
@@ -315,6 +327,8 @@ export const IndobekicotVideo: React.FC<IndobekicotVideoProps> = ({
             bgMap={bgMap}
             charMap={charMap}
             propMap={propMap}
+            audioOpennessTrack={audioOpennessTrack}
+            subtitles={timeline.subtitles}
           />
         </Sequence>
       ))}

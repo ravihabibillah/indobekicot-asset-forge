@@ -124,6 +124,28 @@
 - `"ambient_cameo"` (auto-applies `opacity: 0.65`, `blur: 1.5px`, subtle water tint)
 - `"flash_speedster"` (`flashPattern: "zigzag_horizontal" | "orbit_loop" | "figure8_dash"`, `flashColor: "#FFE600"`, `flashSecondaryColor: "#FF6D00"`, `flashSpeed: 1.0`, `flashTrailCount: 5`, `flashBounds: { minX, maxX, minY, maxY }`, `activeRanges?: [start, end][]` — superhero Flash lightning trails + glowing afterimages while staying strictly inside the frame!)
 
+### `actor.lipSync.mode`
+- `"audio_procedural"` *(Recommended default)* — Renders `<CartoonMouthOverlay />` at `sprite.mouthAnchor` with a persistent emotion-matched resting lip line on pauses, smooth 30FPS jaw openness from `audio-envelope.json`, word-aware vowel shapes (`A/E/O/M`), upper teeth/tongue, and subtle vocal squash-and-stretch (keeps clean neutral sprite rock-solid with zero show/hide blinking).
+- `"binary_4f"` — Legacy 4-frame binary PNG swap (`side_neutral ↔ side_mouth_open`) for realistic animal beaks/jaws.
+- `"explicit_open_ranges"` — Holds `openSprite` across explicit frame pairs.
+
+### `actor.soakFill` *(Optional Progressive Bottom-to-Top Absorption Mask)*
+Used when an actor visibly soaks up water / fills / saturates over time:
+```json
+"soakFill": {
+  "wetSprite": "body_soaked_clean",
+  "startLocalFrame": 4,
+  "endLocalFrame": 82,
+  "startPct": 0.06,
+  "endPct": 1.0,
+  "brickTopNorm": 0.273,
+  "brickBottomNorm": 0.727,
+  "showBubbles": true,
+  "showMeter": true
+}
+```
+Renders a pixel-locked wavy feathered SVG capillary mask rising bottom-to-top over the base dry sprite, delicate escaping air bubbles above the top edge, and a minimal `💧 0% → 100%` pill neatly centered underneath (`left: 50%, top: 84%`).
+
 ### `vfx[].type` (Built-In Procedural + Sprite VFX)
 - `"speedlines"` — Anime radial white edge speedlines (procedural SVG, animated every 2f!)
 - `"anger_vein"` — Red anime 4-corner anger mark `💢` with pop spring (`x`, `y`, `scale`)
