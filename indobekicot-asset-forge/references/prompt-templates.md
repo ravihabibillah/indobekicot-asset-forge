@@ -6,17 +6,18 @@ All templates are reverse-engineered from 22 Indobekicot videos (22,278 frames @
 
 ## Global Isolation & Consistency Rules
 
-1. **Background Isolation for 2D Cutouts (Characters & Props)** — always choose a chroma color completely absent from the subject and run `scripts/chroma_cutout.mjs` (`auto` + despill + 1px matte choke):
-   - **`#0000FF` solid pure cobalt blue** *(Recommended default for green/warm subjects)*: Use for green objects/plants/floral foam (even with pinkish open mouths!), yellow sponges, warm ceramic vases, flowers, and human hands (`human_hand`).
-   - **`#FF00FF` solid uniform chroma-key magenta**: Use for electric neon blue/green beanies (`prop_protagonist_hat`) and white/silvery animals (stork, swan, milkfish) so cyan/blue/white never keys out.
-   - **`#00FF00` solid uniform bright chroma green**: Use for brushed silver/metallic props (knives, blades, hooks) so reflective steel stays neutral silver with zero blue tint.
+1. **Background Isolation for 2D Cutouts (Characters & Props)** — always choose a chroma color completely absent from BOTH the subject AND any natively merged headwear/props, then run `scripts/chroma_cutout.mjs` (`auto` + despill + 1px matte choke):
+   - **`#FF00FF` solid uniform chroma-key magenta** *(MANDATORY default for protagonists wearing Neon Blue `#00D4FF` or Neon Green `#39FF14` beanies, and white/silvery animals)*: Preserves electric neon blue/green knit beanies at 100% saturation while keeping warm flesh/pink mouths and sandy/brown scales completely clean!
+   - **`#00FF00` solid uniform bright chroma green** *(Recommended default for antagonists wearing red-and-white checkered turbans, warm/brown/tan animals without green beanies, crimson liquid VFX, and metallic silver props)*: Zero green conflict with red-white fabric, tawny fur, brown/gold feathers, pink mouths, or steel blades!
+   - **`#0000FF` solid pure cobalt blue**: Use for green objects/plants/floral foam without blue hats, yellow sponges, warm ceramic vases, flowers, and bare human hands (`human_hand`).
    - **`#FFFFFF` solid pure white studio background**: Fallback for dark multi-color animals with zero white edges when matting cleanly.
-   - **`#000000` solid pure pitch-black background**: Use for **additive VFX sprites** (water splash crowns, lightning bolts, glowing stink aura, steam wisps) rendered with `mixBlendMode: "screen"`.
-2. **Reference-Chaining Rule (Mandatory for Lip-Sync & State Swaps)**:
-   - NEVER generate `side_mouth_open` from text alone! Always generate `side_neutral` first, then run a **reference-guided image edit** (Nano Banana / Gemini image edit / Flux Kontext / GPT Image edit) instructing the model to keep 100% of body geometry, scale texture, lighting, and silhouette identical while ONLY opening the jaw/mouth. This guarantees zero body jitter during 4-frame binary lip-sync swaps!
+   - **`#000000` solid pure pitch-black background**: Use for **additive glow VFX sprites** (lightning bolts, glowing stink aura, steam wisps) rendered with `mixBlendMode: "screen"`.
+2. **Native Prop Merging & Reference-Chaining Rule (Mandatory for Hats, Props & Lip-Sync)**:
+   - **Merge Hats/Wearable Props in Nano Banana (NEVER Manual 2D Sticker Hats)**: Always generate/edit base character sprites WITH their required headwear or held props naturally worn on their body (passing `global-assets/prop_protagonist_hat.png` or `global-assets/prop_antagonist_hat.png` as reference so the knit cuff/turban wraps naturally around horns, ears, or feathers with realistic contact shadow and matched lighting). Set `hatBakedIn: true` and omit `hatAnchor`.
+   - **Reference-Chain All Variants From the Dressed Base**: NEVER generate `side_mouth_open` from text alone! Generate the dressed `side_neutral` first, then run a **reference-guided image edit** instructing Nano Banana to keep 100% of body geometry, **the worn beanie/turban**, scale texture, lighting, and chroma background identical while ONLY opening the jaw/mouth. This guarantees zero body OR hat jitter during 4-frame binary lip-sync swaps!
 3. **Eye Mode Rule**:
-   - **Procedural Overlay Mode (`remotion_procedural_overlay` — Recommended)**: End character prompts with `"natural realistic animal eye, no cartoon eyes, no headwear"`. Remotion overlays crisp flat 2D eyes, eyebrows, tears, and hats dynamically at 30FPS!
-   - **Baked-In Mode (`baked_in_image`)**: Append `"wearing a flat 2D opaque white circular cartoon sticker eye with thin black outline and small black dot pupil pasted over its real eye [plus eyebrow/hat spec]"`.
+   - **Procedural Overlay Mode (`remotion_procedural_overlay` — Recommended)**: End character prompts with `"natural realistic animal eye, no cartoon eyes, keep forehead clear below the beanie/turban cuff for eye overlays"`. Remotion overlays crisp flat 2D eyes, eyebrows, and tears dynamically at 30FPS!
+   - **Baked-In Mode (`baked_in_image`)**: Append `"wearing a flat 2D opaque white circular cartoon sticker eye with thin black outline and small black dot pupil pasted over its real eye"`.
 
 ---
 
@@ -77,16 +78,15 @@ Use when the character physically interacts with furniture, leaves, moss, or lig
 
 ## 3. Configurable Brand Assets (Neon Beanie Role Marker & Optional Human Hands)
 
-### 3A. Protagonist & Antagonist Role Markers (Read from `brand-config.json`)
-- **Protagonist Signature Headwear — Neon Green or Neon Blue Beanie (`kupluk hijau/biru neon`)**:
-  - Choose **Neon Blue (`#00D4FF`)** for green subjects/habitats (floral foam, plants, forest, murky green rivers) and **Neon Green (`#39FF14`)** for blue/ocean or dark subjects.
-  - **ALWAYS isolate neon green/blue beanies on SOLID CHROMA-KEY MAGENTA `#FF00FF`** (never green `#00FF00` or blue `#0000FF`!) so chroma keying produces zero spill!
-  - **Nano Banana Prompt (Neon Blue Beanie)**:
-    > Clean photorealistic studio product cutout of a vibrant electric neon blue (`#00D4FF`) cuffed ribbed knit beanie hat (kupluk rajut biru neon), viewed at a clean flat side-3/4 angle ready to sit snugly on top of a character's head, crisp knitted wool rib texture, soft even studio lighting, isolated cleanly on a SOLID UNIFORM BRIGHT CHROMA-KEY MAGENTA `#FF00FF` background with ZERO drop shadow and generous margin.
-  - **Nano Banana Prompt (Neon Green Beanie)**:
-    > Clean photorealistic studio product cutout of a vibrant neon lime green (`#39FF14`) cuffed ribbed knit beanie hat (kupluk rajut hijau neon), viewed at a clean flat side-3/4 angle ready to sit snugly on top of a character's head, crisp knitted wool rib texture, soft even studio lighting, isolated cleanly on a SOLID UNIFORM BRIGHT CHROMA-KEY MAGENTA `#FF00FF` background with ZERO drop shadow and generous margin.
-  - **Universal Prompt**:
-    > `vibrant [neon electric blue #00D4FF / neon lime green #39FF14] cuffed ribbed knit beanie hat studio product cutout, crisp knit wool texture, slight 3/4 angle, isolated on solid uniform bright chroma magenta #FF00FF background, zero shadow --ar 1:1 --no head, mannequin, shadow, text`
+### 3A. Protagonist & Antagonist Role Markers (Merged Natively via Nano Banana — `hatBakedIn: true`)
+- **Rule**: NEVER composite hats as stiff floating 2D PNG overlays in Remotion! Use `global-assets/prop_protagonist_hat.png` (neon blue/green beanie) and `global-assets/prop_antagonist_hat.png` (red-white checkered turban) strictly as **Nano Banana visual style references** merged naturally onto the character's head with real contour fit, ear/horn interaction, contact shadow, and matched scene lighting.
+- **Chroma Selection When Wearing Headwear**:
+  - Character wearing **Neon Blue (`#00D4FF`) or Neon Green (`#39FF14`) Beanie** → ALWAYS isolate on **SOLID CHROMA-KEY MAGENTA `#FF00FF`**.
+  - Character wearing **Red-White Checkered Turban** → ALWAYS isolate on **SOLID BRIGHT CHROMA-KEY GREEN `#00FF00`**.
+- **Nano Banana Merge-Edit Prompt (Dress Existing Character in Neon Beanie)**:
+  > Using both provided reference images (the `[SPECIES]` character and the vibrant electric neon `[blue #00D4FF / green #39FF14]` ribbed knit beanie), naturally dress the `[SPECIES]` so it is wearing that exact cuffed ribbed knit beanie snugly on top of its head. Keep the character's exact body pose, scale/fur texture, facial expression, and natural realistic eye completely intact (leave a clear gap below the beanie cuff so the eyes remain fully uncovered!). Add natural wool-knit contour wrapping around the head/horns, realistic soft contact shadow under the beanie cuff, and matched scene lighting. Isolate cleanly on a SOLID UNIFORM BRIGHT CHROMA-KEY MAGENTA `#FF00FF` background with ZERO drop shadow.
+- **Nano Banana Merge-Edit Prompt (Dress Existing Predator in Red-White Turban)**:
+  > Using both provided reference images (the `[PREDATOR SPECIES]` and the neatly folded red-and-white checkered Arab keffiyeh turban), naturally dress the `[PREDATOR SPECIES]` so it is wearing that exact folded red-and-white checkered turban snugly on top of its head (fitting naturally around/between its ears or feathered crown, leaving the eyes completely uncovered below). Keep the character's exact pose, fur/feather texture, and matched scene lighting with realistic cloth folds and soft contact shadow under the turban. Isolate cleanly on a SOLID UNIFORM BRIGHT CHROMA-KEY GREEN `#00FF00` background with ZERO drop shadow.
 
 ### 3B. Optional Human Interaction Props (Hands-Only — NO Recurring Hijab Host)
 > **Brand Policy**: Do NOT generate any recurring hijab woman host character. When a script calls for human interaction (pushing, pouring, holding, gently placing), use isolated photorealistic **human hands/forearms only** (`role: "human_hand"`), isolated on `#0000FF` cobalt blue (or `#00FF00` green) with the upper arm extending cleanly off the screen edge so it never floats mid-air.

@@ -43,6 +43,7 @@ export interface MouthAnchor {
 export interface SpriteAssetSpec {
   file: string;
   transparentBg?: boolean;
+  hatBakedIn?: boolean;
   eyeAnchors?: NormalizedAnchor[];
   mouthAnchor?: MouthAnchor;
   hatAnchor?: NormalizedAnchor;
@@ -54,6 +55,7 @@ export interface CharacterAssetSpec {
   role: string;
   facingDefault?: 'left' | 'right' | 'front';
   wearsRoleMarker?: 'protagonist' | 'antagonist' | null;
+  hatBakedIn?: boolean;
   sprites: Record<string, SpriteAssetSpec>;
 }
 

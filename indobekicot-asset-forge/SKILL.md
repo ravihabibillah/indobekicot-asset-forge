@@ -17,7 +17,8 @@ Converts any vertical short-form script (Indonesian or English edutainment, wild
 1. **User Script / Storyboard**: Narration text, dialogue lines, or topic outline.
 2. **Brand Config**: Load `brand-config.json` from the project root if present; otherwise load [brand-config.example.json](../../../brand-config.example.json) and confirm any custom brand markers (protagonist headwear — default **neon green or neon blue ribbed knit beanie / kupluk hijau atau biru neon**, antagonist headwear, watermark handle, and `eyeSystem.mode`).
    - **Hard Brand Rules**:
-     - The main character (`protagonist`) ALWAYS wears a **neon green (`#39FF14`) or neon blue (`#00D4FF`) ribbed knit beanie (`kupluk`)** — choose `neon_blue` when the character/background is predominantly green, or `neon_green` when predominantly blue/ocean.
+     - The main character (`protagonist`) ALWAYS wears a **neon green (`#39FF14`) or neon blue (`#00D4FF`) ribbed knit beanie (`kupluk`)** — choose `neon_blue` when the character/background is predominantly warm/green, or `neon_green` when predominantly blue/ocean.
+     - **Native Prop Merging Rule (MANDATORY — No Floating Manual Hat Stickers)**: Always ask **Nano Banana** to naturally merge wearable props (neon green/blue knit beanie, antagonist red-white turban, glasses, held items, bowties, mic, etc.) **directly onto the character** (passing the reference prop image from `global-assets/` when available) so the item contours naturally to the head/horns/ears/hands with real contact shadows and matched scene lighting. Mark `"hatBakedIn": true` on the character/sprites and omit `hatAnchor` so Remotion never double-overlays a floating 2D hat! Choose a non-conflicting chroma background (`#FF00FF` magenta whenever a character wears a neon blue or neon green beanie; `#00FF00` bright green for characters wearing red-white turbans).
      - **NEVER generate or include the original Indobekicot hijab woman host character.** If a script requires human interaction (e.g., pushing, holding, placing an object), generate isolated photorealistic **human hands/arms only** (`role: "human_hand"`) unless the user explicitly describes a specific custom human character in their script.
 3. **Output Mode** (ask if ambiguous):
    - **Prompt Pack Only**: Outputs `asset-manifest.json` + `prompts.md` (both Nano Banana and Universal formats).
@@ -87,24 +88,25 @@ Create `projects/<slug>/asset-manifest.json` following this exact structure (req
         "role": "protagonist",
         "facingDefault": "left",
         "wearsRoleMarker": "protagonist",
+        "hatBakedIn": true,
         "sprites": {
           "side_neutral": {
             "file": "assets/characters/char_catfish_side_neutral.png",
             "transparentBg": true,
-            "generationMethod": "base_cutout",
+            "hatBakedIn": true,
+            "generationMethod": "base_cutout_with_merged_prop",
             "eyeAnchors": [{ "x": 0.24, "y": 0.36, "radius": 0.045 }],
             "mouthAnchor": { "x": 0.22, "y": 0.56, "width": 0.20 },
-            "hatAnchor": { "x": 0.32, "y": 0.16, "scale": 0.28, "rotationDeg": -6 },
             "promptNanoBanana": "...",
             "promptUniversal": "..."
           },
           "side_mouth_open": {
             "file": "assets/characters/char_catfish_side_mouth_open.png",
             "transparentBg": true,
+            "hatBakedIn": true,
             "generationMethod": "reference_edit_from_side_neutral",
             "referenceSprite": "side_neutral",
             "eyeAnchors": [{ "x": 0.24, "y": 0.36, "radius": 0.045 }],
-            "hatAnchor": { "x": 0.32, "y": 0.16, "scale": 0.28, "rotationDeg": -6 },
             "promptNanoBanana": "...",
             "promptUniversal": "..."
           }
@@ -127,7 +129,7 @@ Create `projects/<slug>/asset-manifest.json` following this exact structure (req
 }
 ```
 
-> **Coordinate Convention**: `eyeAnchors`, `mouthAnchor` (optional — enables smooth audio-reactive `<CartoonMouthOverlay />` on clean neutral faces without show/hide blinking), and `hatAnchor` use normalized `[0..1]` coordinates relative to each sprite's own image width and height (`x=0` left edge, `y=0` top edge). Omit `mouthAnchor` on sprites with baked-in special mouths (`front_scream`, `body_cutaway`, `body_soaked_happy`). Adjust after visual inspection once images are generated!
+> **Coordinate Convention**: `eyeAnchors` and `mouthAnchor` (optional — enables smooth audio-reactive `<CartoonMouthOverlay />` on clean neutral faces without show/hide blinking) use normalized `[0..1]` coordinates relative to each sprite's own image width and height (`x=0` left edge, `y=0` top edge). Omit `mouthAnchor` on sprites with baked-in special mouths (`front_scream`, `body_cutaway`, `body_soaked_happy`). Because hats and wearable props are merged directly by Nano Banana (`hatBakedIn: true`), omit `hatAnchor` unless a scene specifically requires a separate flying/falling hat prop. Adjust anchors after visual inspection once images are generated!
 
 ### Step 3 — Craft Precision Prompts (Nano Banana + Universal)
 
@@ -145,11 +147,11 @@ Also export a clean human-readable `projects/<slug>/prompts.md` grouped by **Bac
 
 If the user wants automated asset generation right away:
 
-1. Invoke the `image-generator` subagent in **dependency order** (never generate dependent variants before their base sprite!):
-   - **Wave 1 (Parallel)**: Master Backgrounds (`9:16`), Brand Role Marker Props (`1:1`, e.g., neon green/blue beanie on `#FF00FF` magenta chroma), and Character Base Sprites (`side_neutral`, `front_neutral`, optional `human_hand`).
-   - **Wave 2 (Reference-Chained Parallel)**: Pass the generated Wave 1 file path as an input reference to `image-generator` for:
-     - `side_mouth_open` / `front_scream` (pixel-aligned jaw open edits!)
-     - `body_state` variants (charred, sunburned, emaciated, crying, anatomical cutaway)
+1. Invoke the `image-generator` subagent in **dependency order** (sequentially per batch to avoid 503 capacity bursts, and never generate dependent variants before their dressed base sprite!):
+   - **Wave 1 (Base Assets + Natively Merged Hats/Props)**: Master Backgrounds (`9:16`), standalone scene props, and Character Base Sprites (`side_neutral`, `front_neutral`) **already wearing their required headwear/props merged naturally by Nano Banana** (attach `global-assets/prop_protagonist_hat.png` or `global-assets/prop_antagonist_hat.png` as visual references so fit, texture, lighting, and contact shadows look 100% natural! Use `#FF00FF` magenta chroma when wearing neon blue/green beanies; `#00FF00` green chroma when wearing red-white turbans).
+   - **Wave 2 (Reference-Chained Variants)**: Pass the **already-dressed** Wave 1 base sprite path as reference to `image-generator` for:
+     - `side_mouth_open` / `front_scream` / `front_mouth_open` (pixel-locked jaw/beak open edits — the merged beanie/turban automatically stays 100% pixel-locked!)
+     - `body_state` variants (inflated, charred, sunburned, emaciated, crying, anatomical cutaway — preserving the exact worn hat/prop!)
      - Archetype B **scene-locked multi-state plates** (edit the locked base plate to change pose/prop/time-of-day without moving the camera!)
 2. **Halo-Free Background Removal & Anchor Calibration**: Run `.agents/skills/indobekicot-asset-forge/scripts/chroma_cutout.mjs` (`auto` corner sampling + full despill + 1px alpha matte choke) on every isolated chroma cutout to eliminate JPEG edge fringes, composite a quick neutral-grey QA sheet overlaid with a subtle 10% coordinate grid (`drawgrid=w=iw/10:h=ih/10`) to confirm clean alpha edges, and visually inspect generated sprites with `read_file` to read exact `[0..1]` `eyeAnchors`, `mouthAnchor`, and `hatAnchor` coordinates on Pass 1 (ensuring clear breathing room between headwear, brows, and top-down eyes) in `asset-manifest.json`.
    - For scripts involving physical transformations (*slicing open*, *soaking over time*), also generate the action tool prop (e.g., knife on `#00FF00`), mirrored 3D sliced interior halves, or a pixel-locked clean wet/altered state sprite (`body_soaked_clean`) for progressive masking.

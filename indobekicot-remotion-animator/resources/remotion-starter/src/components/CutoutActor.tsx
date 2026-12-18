@@ -146,6 +146,7 @@ export const CutoutActor: React.FC<CutoutActorProps> = ({
   const vocalDy = -activeVocalOpen * 3.5;
 
   const renderProceduralMouth =
+    useProceduralMouth &&
     eyeSystemMode === 'remotion_procedural_overlay' &&
     character.role !== 'human_host' &&
     character.role !== 'human_hand' &&
@@ -158,8 +159,11 @@ export const CutoutActor: React.FC<CutoutActorProps> = ({
   const totalBlur = (actor.blurPx ?? 0) + delta.extraBlurPx;
   const totalOpacity = (actor.opacity ?? 1) * delta.extraOpacity;
 
-  // Configurable role marker hat (protagonist neon green/blue beanie / antagonist headwear)
-  const roleMarkerKind = actor.wearsRoleMarker ?? character.wearsRoleMarker ?? null;
+  // Configurable role marker hat — skipped automatically when hatBakedIn is true (native Nano Banana merged headwear!)
+  const isHatBakedIn = Boolean(spriteSpec.hatBakedIn || character.hatBakedIn);
+  const roleMarkerKind = isHatBakedIn
+    ? null
+    : (actor.wearsRoleMarker ?? character.wearsRoleMarker ?? null);
   let hatFile: string | null = null;
   let hatDefaultScale = 1;
   if (roleMarkerKind === 'protagonist' && brand.roleMarkers.protagonist.enabled) {

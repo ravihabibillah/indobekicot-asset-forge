@@ -36,7 +36,15 @@ Always enforce these rhythmic invariants unless the user overrides them:
 ### Step 1 — Gather Inputs & Extract 30FPS Audio Beats
 
 1. Locate `projects/<slug>/asset-manifest.json` and `brand-config.json` (fallback: [brand-config.example.json](../../../brand-config.example.json)).
-2. Check both `projects/<slug>/audio/` and `projects/<slug>/assets/` (including user folders like `assets/voice over/`) for a voiceover file (`.mp3`, `.wav`, `.m4a`). Copy it cleanly to `projects/<slug>/audio/voiceover.mp3`, listen to it directly via `read_file` to verify exact phrase pauses/emphasis, and run the zero-dependency 30FPS beat & jaw-envelope extractor:
+2. Check both `projects/<slug>/audio/` and `projects/<slug>/assets/` (including user folders like `assets/voice over/`) for a voiceover file (`.mp3`, `.wav`, `.m4a`). Copy it cleanly to `projects/<slug>/audio/voiceover.mp3`, listen to it directly via `read_file` to verify exact phrase pauses/emphasis, and (whenever the raw TTS has long breath silences — i.e., `speechActivePct < 80%`) optionally trim long inter-sentence dead air while preserving natural human cadence (`75ms` crisp micro-breaths, never cramming words inside sentences) with:
+   ```bash
+   python3 .agents/skills/indobekicot-remotion-animator/scripts/trim_vo_silence.py \
+     projects/<slug>/audio/voiceover_raw.mp3 \
+     projects/<slug>/audio/voiceover.mp3 \
+     projects/<slug>/audio/vo-trim-map.json \
+     --threshold-db -34.5 --min-silence-ms 150 --max-pause-ms 75 --lead-ms 30 --tail-ms 48 --fade-ms 12
+   ```
+   Then run the zero-dependency 30FPS beat & jaw-envelope extractor:
 
 ```bash
 node .agents/skills/indobekicot-remotion-animator/scripts/audio_to_beats.mjs \
